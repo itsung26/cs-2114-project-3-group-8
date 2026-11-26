@@ -40,7 +40,6 @@
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.SeparatorMenuItem?>
 <?import javafx.scene.control.SplitPane?>
-<?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.VBox?>
@@ -53,41 +52,19 @@
       <menus>
         <Menu mnemonicParsing="false" text="File">
           <items>
-            <MenuItem mnemonicParsing="false" text="New" />
-            <MenuItem mnemonicParsing="false" text="Open…" />
-            <Menu mnemonicParsing="false" text="Open Recent" />
+            <MenuItem mnemonicParsing="false" text="New Restaurant" />
+            <MenuItem mnemonicParsing="false" text="Open Restaurant…" />
             <SeparatorMenuItem mnemonicParsing="false" />
-            <MenuItem mnemonicParsing="false" text="Close" />
             <MenuItem mnemonicParsing="false" text="Save" />
-            <MenuItem mnemonicParsing="false" text="Save As…" />
-            <MenuItem mnemonicParsing="false" text="Revert" />
+                  <MenuItem mnemonicParsing="false" text="Save As..." />
             <SeparatorMenuItem mnemonicParsing="false" />
-            <MenuItem mnemonicParsing="false" text="Preferences…" />
-            <SeparatorMenuItem mnemonicParsing="false" />
-            <MenuItem mnemonicParsing="false" text="Quit" />
+            <MenuItem mnemonicParsing="false" onAction="#onQuitMenuItemPressed" text="Quit" />
           </items>
         </Menu>
       </menus>
     </MenuBar>
-    <SplitPane dividerPositions="0.15527488855869245, 0.5664933135215454" focusTraversable="true" prefHeight="-1.0" prefWidth="-1.0" VBox.vgrow="ALWAYS">
+    <SplitPane dividerPositions="0.7771173848439823" focusTraversable="true" prefHeight="-1.0" prefWidth="-1.0" VBox.vgrow="ALWAYS">
       <items>
-            <SplitPane orientation="VERTICAL" prefHeight="550.0" prefWidth="548.0">
-              <items>
-                  <VBox fx:id="restaurantButtonBox" alignment="TOP_CENTER" prefHeight="200.0" prefWidth="100.0">
-                     <children>
-                        <Label alignment="CENTER" prefWidth="-1.0" style="&#10;" text="Restaurants" textAlignment="CENTER" wrapText="false">
-                           <font>
-                              <Font size="18.0" fx:id="x11" />
-                           </font>
-                        </Label>
-                        <Separator prefWidth="200.0" />
-                        <ToggleButton maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Restaurant One" />
-                        <ToggleButton maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Restaurant Two" />
-                        <ToggleButton maxWidth="1.7976931348623157E308" mnemonicParsing="false" text="Restaurant Three" />
-                     </children>
-                  </VBox>
-              </items>
-            </SplitPane>
             <VBox>
                <children>
             <Label alignment="CENTER" prefWidth="-1.0" style="&#10;" text="Restaurant Details" textAlignment="CENTER" wrapText="false">
