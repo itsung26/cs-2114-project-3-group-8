@@ -1,8 +1,12 @@
+import java.io.Serializable;
+
 /**
  * A restaurant table identified by a number and seating capacity,
  * optionally occupied by a seated {@link Party}.
  */
-public class Table {
+public class Table implements Serializable {
+    public static int DEFAULT_CAPACITY = 6;
+
     private final int tableNumber;
     private final int capacity;
     private Party seatedParty;
@@ -28,6 +32,10 @@ public class Table {
      * @param capacity the maximum number of people this table can seat
      */
     public Table(int tableNumber, int capacity) {
+        if (capacity <= 0) {
+            throw new IllegalArgumentException("Capacity must be greater than 0.");
+        }
+
         this(tableNumber, capacity, null);
     }
 

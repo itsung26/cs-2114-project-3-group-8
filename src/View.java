@@ -1,30 +1,13 @@
 import java.util.Scanner;
 
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.stage.Stage;
-
 /**
- * Presentation layer for the waitlist app. Handles JavaFX window setup and
- * console I/O (prompts, menu, waitlist display, and terminal clearing).
+ * Presentation layer for the waitlist app. Handles console I/O (prompts, menu,
+ * waitlist display, and terminal clearing).
  */
 public class View {
     // Ansi code for wiping console.
     private static final String ANSI_WIPE = "\033[H\033[2J";
     private final Scanner scanner = new Scanner(System.in);
-
-    /**
-     * Shows the given UI root on the primary stage.
-     *
-     * @param stage the application window
-     * @param root the loaded scene graph root
-     */
-    public void showGui(Stage stage, Parent root) {
-        Scene scene = new Scene(root);
-        stage.setTitle("waitlist");
-        stage.setScene(scene);
-        stage.show();
-    }
 
     /**
      * Reads a line from standard input after printing a {@code > } prompt.

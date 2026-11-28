@@ -1,20 +1,27 @@
 import javax.naming.OperationNotSupportedException;
 
-import javafx.event.ActionEvent;
-import javafx.fxml.FXML;
-import javafx.scene.layout.VBox;
-
 public class Controller {
-    private final Restaurant model;
-    private final View view;
+    private Restaurant model;
+    private View view;
+
+    // @FXML
+    // private MenuItem quitMenuItem;
 
     public Controller(Restaurant model, View view) {
         if (model == null || view == null) {
-            throw new IllegalArgumentException(
-                    "Model and view must not be null.");
+            throw new IllegalArgumentException("Model and view must not be null.");
         }
+
         this.model = model;
         this.view = view;
+    }
+
+    public void setModel(Restaurant model) {
+        if (model == null) {
+            throw new IllegalArgumentException("Model must not be null.");
+        }
+
+        this.model = model;
     }
 
     public void run() {
@@ -135,4 +142,13 @@ public class Controller {
             }
         }
     }
+
+    // /**
+    //  * Calls stop() in Main.java.
+    //  * @param action The type of action recieved.
+    //  */
+    // @FXML
+    // private void onQuitMenuItemPressed(ActionEvent action) {
+    //     Platform.exit();
+    // }
 }

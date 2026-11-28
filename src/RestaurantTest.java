@@ -18,7 +18,7 @@ public class RestaurantTest {
      */
     @Test
     void testAddPartyToWaitlist() {
-        Restaurant restaurant = new Restaurant("Test");
+        Restaurant restaurant = new Restaurant("Test", 12);
         Party first = new Party("Smith", 4);
         Party second = new Party("Jones", 2);
 
@@ -34,18 +34,19 @@ public class RestaurantTest {
     }
 
     /**
-     * Verifies that {@link Restaurant#getTables()} returns the default set of
-     * twelve vacant tables numbered starting at 1, each with capacity 4.
+     * Verifies that {@link Restaurant#getTables()} returns the requested number of
+     * vacant tables numbered starting at 1, each with
+     * {@link Table#DEFAULT_CAPACITY}.
      */
     @Test
     void testGetTables() {
-        Restaurant restaurant = new Restaurant("Test");
+        Restaurant restaurant = new Restaurant("Test", 12);
         Table[] tables = restaurant.getTables();
 
         assertEquals(12, tables.length);
         for (int i = 0; i < tables.length; i++) {
             assertEquals(i + 1, tables[i].getTableNumber());
-            assertEquals(4, tables[i].getCapacity());
+            assertEquals(Table.DEFAULT_CAPACITY, tables[i].getCapacity());
             assertFalse(tables[i].isOccupied());
         }
     }
@@ -58,7 +59,7 @@ public class RestaurantTest {
      */
     @Test
     void testGetWaitTimeEstimate() {
-        Restaurant restaurant = new Restaurant("Test");
+        Restaurant restaurant = new Restaurant("Test", 12);
 
         assertEquals(0, restaurant.getWaitTimeEstimate(4));
 
@@ -67,7 +68,7 @@ public class RestaurantTest {
         }
         assertEquals(60, restaurant.getWaitTimeEstimate(4));
 
-        assertEquals(75, restaurant.getWaitTimeEstimate(5));
+        assertEquals(95, restaurant.getWaitTimeEstimate(10));
     }
 
     /**
@@ -77,7 +78,7 @@ public class RestaurantTest {
      */
     @Test
     void testGetWaitlistSnapshot() {
-        Restaurant restaurant = new Restaurant("Test");
+        Restaurant restaurant = new Restaurant("Test", 12);
         assertEquals(0, restaurant.getWaitlistSnapshot().length);
 
         Party first = new Party("Smith", 4);
@@ -98,21 +99,29 @@ public class RestaurantTest {
 
     /**
      * Verifies that {@link Restaurant#seatNextParty()} seats the front waitlist
-     * party at a fitting vacant table and removes them from the waitlist, and
-     * that seating fails with {@link OperationNotSupportedException} when the
-     * waitlist is empty or no table can fit the party.
+     * party at an exact-capacity match when possible, otherwise at the smallest
+     * larger vacant table, removes them from the waitlist, and throws
+     * {@link OperationNotSupportedException} when the waitlist is empty or no
+     * table can fit the party.
      */
     @Test
     void testSeatNextParty() throws OperationNotSupportedException {
-        Restaurant restaurant = new Restaurant("Test");
-        Party party = new Party("Smith", 4);
-        restaurant.addPartyToWaitlist(party);
+        Restaurant restaurant = new Restaurant("Test", 2);
+        Party exactFit = new Party("Smith", Table.DEFAULT_CAPACITY);
+        Party smaller = new Party("Jones", 4);
+        restaurant.addPartyToWaitlist(exactFit);
+        restaurant.addPartyToWaitlist(smaller);
 
         restaurant.seatNextParty();
-
-        assertEquals(0, restaurant.getWaitlistSnapshot().length);
+        assertEquals(1, restaurant.getWaitlistSnapshot().length);
         assertTrue(restaurant.getTables()[0].isOccupied());
-        assertEquals(party, restaurant.getTables()[0].getSeatedParty());
+        assertEquals(exactFit, restaurant.getTables()[0].getSeatedParty());
+        assertFalse(restaurant.getTables()[1].isOccupied());
+
+        restaurant.seatNextParty();
+        assertEquals(0, restaurant.getWaitlistSnapshot().length);
+        assertTrue(restaurant.getTables()[1].isOccupied());
+        assertEquals(smaller, restaurant.getTables()[1].getSeatedParty());
 
         assertThrows(OperationNotSupportedException.class, () -> restaurant.seatNextParty());
 

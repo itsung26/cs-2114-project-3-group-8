@@ -1,3 +1,4 @@
+import java.io.Serializable;
 import java.rmi.server.Operation;
 import java.util.Arrays;
 
@@ -9,13 +10,11 @@ import javax.naming.OperationNotSupportedException;
  * Intended to become fully serializable for save/load and swappable at
  * runtime in the future.
  */
-public class Restaurant {
-    private final int DEFAULT_TABLE_COUNT = 12;
-    private final int DEFAULT_CAPACITY_PER_TABLE = 4;
-
+public class Restaurant implements Serializable{
     private final String restaurantName;
     private final WaitlistQueue<Party> waitlistQueue;
     private final Table[] tables;
+    private final int tableCount;
 
     /**
      * Creates a restaurant with the given name, an empty waitlist, and
@@ -23,16 +22,24 @@ public class Restaurant {
      *
      * @param name the restaurant name, or {@code null} to use an empty string
      */
-    public Restaurant(String name) {
+    public Restaurant(String name, int tableCount) {
+        if (tableCount <= 0) {
+            throw new IllegalArgumentException("Table count must be greater than 0.");
+        }
+
+        // Allocate the list and queue.
         waitlistQueue = new WaitlistQueue<Party>();
-        tables = new Table[DEFAULT_TABLE_COUNT];
+        tables = new Table[tableCount];
+
         // Set name to "" if name is null. Otherwise use name.
-        restaurantName = name == null ? "" : name;
+        this.restaurantName = name == null ? "" : name;
+        this.tableCount = tableCount;
+
 
         // Populate tables array.
         // Table numbers start at 1.
         for (int i = 0; i < tables.length; i++) {
-            tables[i] = new Table(i + 1, DEFAULT_CAPACITY_PER_TABLE);
+            tables[i] = new Table(i + 1, Table.DEFAULT_CAPACITY);
         }
     }
 

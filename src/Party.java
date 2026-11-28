@@ -1,8 +1,10 @@
+import java.io.Serializable;
+
 /**
  * A dining party waiting to be seated, identified by a name and
  * a party size.
  */
-public class Party {
+public class Party implements Serializable{
     private final String name;
     private final int size;
 
