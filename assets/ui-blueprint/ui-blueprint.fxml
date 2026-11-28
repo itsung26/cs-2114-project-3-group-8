@@ -52,13 +52,13 @@
       <menus>
         <Menu mnemonicParsing="false" text="File">
           <items>
-            <MenuItem mnemonicParsing="false" text="New Restaurant" />
-            <MenuItem mnemonicParsing="false" text="Open Restaurant…" />
+            <MenuItem mnemonicParsing="false" onAction="#onNewRestaurantPressed" text="New Restaurant" />
+            <MenuItem mnemonicParsing="false" onAction="#onOpenRestaurantPressed" text="Open Restaurant…" />
             <SeparatorMenuItem mnemonicParsing="false" />
-            <MenuItem mnemonicParsing="false" text="Save" />
-                  <MenuItem mnemonicParsing="false" text="Save As..." />
+            <MenuItem mnemonicParsing="false" onAction="#onSavePressed" text="Save" />
+                  <MenuItem mnemonicParsing="false" onAction="#onSaveAsPressed" text="Save As..." />
             <SeparatorMenuItem mnemonicParsing="false" />
-            <MenuItem mnemonicParsing="false" onAction="#onQuitMenuItemPressed" text="Quit" />
+            <MenuItem mnemonicParsing="false" onAction="#onQuitPressed" text="Quit" />
           </items>
         </Menu>
       </menus>
