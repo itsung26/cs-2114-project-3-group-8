@@ -33,17 +33,6 @@ public class GuiMain extends Application {
     }
 
     /**
-     * Creates the model, view, and controller used by the JavaFX application.
-     * Runs before {@link #start(Stage)}.
-     */
-    @Override
-    public void init() {
-        model = new Restaurant("Test Restaurant", 10);
-        view = new GuiView();
-        controller = new GuiController(model, view);
-    }
-
-    /**
      * Loads the FXML layout, attaches the existing {@link Controller}, and
      * asks the {@link GuiView} to show it on the primary stage.
      * On load failure, prints the stack trace and exits the JavaFX runtime.
@@ -52,12 +41,15 @@ public class GuiMain extends Application {
      */
     @Override
     public void start(Stage primaryStage) {
-        System.out.println("hello world");
+        model = new Restaurant("Test Restaurant", 10);
+        view = new GuiView();
+        controller = new GuiController(model, view, primaryStage);
+        
         try {
             FXMLLoader guiLoader = new FXMLLoader(getGuiBlueprintUrl());
             guiLoader.setController(controller); // Required for @FXML to work in the controller.
-            Parent root = guiLoader.load();
-            view.initialize(primaryStage, root);
+            Parent rootNode = guiLoader.load();
+            view.initialize(primaryStage, rootNode);
         } catch (IOException e) {
             e.printStackTrace();
             Platform.exit();

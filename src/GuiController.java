@@ -1,6 +1,10 @@
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.stage.FileChooser;
+import javafx.stage.Stage;
+
+import java.io.File;
 
 /**
  * JavaFX controller for the waitlist GUI. Holds the {@link Restaurant} model
@@ -10,6 +14,7 @@ import javafx.fxml.FXML;
 public class GuiController {
     private Restaurant model;
     private GuiView view;
+    private Stage window;
 
     /**
      * Creates a controller wired to the given model and view.
@@ -17,9 +22,10 @@ public class GuiController {
      * @param model the restaurant state this controller operates on
      * @param view the GUI presentation layer
      */
-    public GuiController(Restaurant model, GuiView view) {
+    public GuiController(Restaurant model, GuiView view, Stage window) {
         this.model = model;
         this.view = view;
+        this.window = window;
     }
 
     /**
@@ -39,7 +45,12 @@ public class GuiController {
      */
     @FXML
     private void onOpenRestaurantPressed(ActionEvent event) {
-        System.out.println(event);
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Open File");
+
+        File file = chooser.showOpenDialog(window);
+
+        System.out.println(file);
     }
 
     /**
