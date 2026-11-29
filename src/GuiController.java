@@ -3,7 +3,6 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-import javafx.stage.DirectoryChooser;
 
 import java.io.File;
 
@@ -14,8 +13,8 @@ import java.io.File;
  */
 public class GuiController {
     private Restaurant model;
-    private final GuiView view;
-    private final Stage window;
+    private GuiView view;
+    private Stage window;
 
     /**
      * Creates a controller wired to the given model and view.
@@ -27,6 +26,28 @@ public class GuiController {
         this.model = model;
         this.view = view;
         this.window = window;
+
+        view.addnewRestaurantButtonEventHandler(e -> onNewRestaurantPressed(e));
+        view.addopenRestaurantButtonEventHandler(e -> onOpenRestaurantPressed(e));
+        view.addsaveButtonEventHandler(e -> onSavePressed(e));
+        view.addsaveAsButtonEventHandler(e -> onSaveAsPressed(e));
+        view.addquitButtonEventHandler(e -> onQuitPressed(e));
+    }
+
+    public Restaurant getModel() {
+        return model;
+    }
+
+    public void setModel(Restaurant model) {
+        this.model = model;
+
+        if (model == null) {
+            view.setRestaurantNameText(null);
+            view.setTableCountText(0);
+        } else {
+            view.setRestaurantNameText(model.getName());
+            view.setTableCountText(model.gettab);
+        }
     }
 
     /**
@@ -34,7 +55,6 @@ public class GuiController {
      *
      * @param event the menu action event
      */
-    @FXML
     private void onNewRestaurantPressed(ActionEvent event) {
         System.out.println(event);
     }
@@ -44,7 +64,6 @@ public class GuiController {
      *
      * @param event the menu action event
      */
-    @FXML
     private void onOpenRestaurantPressed(ActionEvent event) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Open RESTAURANT file");
@@ -62,7 +81,6 @@ public class GuiController {
      *
      * @param event the menu action event
      */
-    @FXML
     private void onSavePressed(ActionEvent event) {
         System.out.println(event);
     }
@@ -72,7 +90,6 @@ public class GuiController {
      *
      * @param event the menu action event
      */
-    @FXML
     private void onSaveAsPressed(ActionEvent event) {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Select Save Directory");
@@ -93,7 +110,6 @@ public class GuiController {
      *
      * @param event the menu action event
      */
-    @FXML
     private void onQuitPressed(ActionEvent event) {
         Platform.exit();
     }

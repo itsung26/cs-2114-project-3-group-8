@@ -42,23 +42,16 @@ public class GuiMain extends Application {
     @Override
     public void start(Stage primaryStage) {
         model = new Restaurant("Test Restaurant", 10);
-        view = new GuiView();
-        controller = new GuiController(model, view, primaryStage);
-        
-        // Load the GUI from the blueprint and initialize the view with the loaded GUI.
-        // The GUI loads as a root node in a tree hierarchy.
-        Parent rootNode;
+        Parent loadedRootNode;
         try {
-            FXMLLoader guiLoader = new FXMLLoader(getGuiBlueprintUrl());
-            guiLoader.setController(controller); // Must be set before load for @FXML to work.
-            rootNode = guiLoader.load();
+            loadedRootNode = loadGui();
         } catch (IOException e) {
             e.printStackTrace();
             Platform.exit();
             return;
         }
-        
-        view.initialize(primaryStage, rootNode);
+        view = new GuiView(primaryStage, loadedRootNode);
+        controller = new GuiController(model, view, primaryStage);
     }
 
     /**
@@ -70,7 +63,12 @@ public class GuiMain extends Application {
     public void stop() throws Exception {
         System.out.println("goodbye world");
     }
-    
+
+    private Parent loadGui() throws IOException {
+        FXMLLoader guiLoader = new FXMLLoader(getGuiBlueprintUrl());
+        return guiLoader.load();
+    }
+
     /**
      * Resolves {@link #GUI_BLUEPRINT_PATH} relative to the process working
      * directory and returns it as a URL for {@link FXMLLoader}.
