@@ -20,6 +20,8 @@ public class GuiView {
     private final Node rootNode;
     private final Label restaurantNameLabel;
     private final Label tableCountLabel;
+    private final Label seatedGuestCountLabel;
+    private final Label currentWaitlistSizeLabel;
     private final MenuItem newRestaurantButton;
     private final MenuItem openRestaurantButton;
     private final MenuItem saveButton;
@@ -50,6 +52,8 @@ public class GuiView {
 
         restaurantNameLabel = (Label)findNodeById("restaurantNameLabel");
         tableCountLabel = (Label)findNodeById("tableCountLabel");
+        seatedGuestCountLabel = (Label)findNodeById("seatedGuestCountLabel");
+        currentWaitlistSizeLabel = (Label)findNodeById("currentWaitlistSizeLabel");
         newRestaurantButton = findMenuItemById("newRestaurantButton");
         openRestaurantButton = findMenuItemById("openRestaurantButton");
         saveButton = findMenuItemById("saveButton");
@@ -78,8 +82,20 @@ public class GuiView {
      */
     public void setTableCountText(int tableCount) {
         String numberString = String.valueOf(tableCount);
+        String textToDisplay = numberString + " Tables";
 
-        tableCountLabel.setText(numberString);
+        tableCountLabel.setText(textToDisplay);
+    }
+
+    public void setSeatedGuestCountText(int currentGuests, int maximumGuests) {
+        String textToDisplay = String.valueOf(currentGuests) + "/" + String.valueOf(maximumGuests) + " Guests";
+        seatedGuestCountLabel.setText(textToDisplay);
+    }
+
+    public void setCurrentWaitlistSizeText(int partiesWaiting) {
+        String textToDisplay = String.valueOf(partiesWaiting);
+        textToDisplay += " Parties";
+        currentWaitlistSizeLabel.setText(textToDisplay);
     }
 
     public void addnewRestaurantButtonEventHandler(EventHandler<ActionEvent> eventHandler) {

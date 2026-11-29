@@ -42,6 +42,7 @@
 <?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.paint.Color?>
 <?import javafx.scene.text.Font?>
@@ -74,34 +75,72 @@
             </Label>
                   <Separator />
                   <Separator opacity="0.0" prefHeight="241.0" prefWidth="363.0" />
-                  <VBox prefHeight="200.0" prefWidth="100.0">
+                  <VBox>
                      <children>
-                        <HBox spacing="5.0" VBox.vgrow="NEVER">
+                        <HBox>
                            <children>
-                              <Label alignment="CENTER" style="&#10;" text="Restaurant Name:" textAlignment="CENTER" wrapText="false">
-                                 <font>
-                                    <Font name="System Bold" size="18.0" fx:id="x12" />
-                                 </font>
-                              </Label>
-                              <Label fx:id="restaurantNameLabel" alignment="CENTER" style="&#10;" text="Olive Garden" textAlignment="CENTER" wrapText="false">
-                                 <font>
-                                    <Font size="18.0" fx:id="x121" />
-                                 </font>
-                              </Label>
+                              <HBox spacing="5.0">
+                                 <children>
+                                    <Label alignment="CENTER" style="&#10;" text="Restaurant Name:" textAlignment="CENTER" wrapText="false">
+                                       <font>
+                                          <Font name="System Bold" size="18.0" fx:id="x121" />
+                                       </font>
+                                    </Label>
+                                    <Label fx:id="restaurantNameLabel" alignment="CENTER" style="&#10;" text="Olive Garden" textAlignment="CENTER" wrapText="false">
+                                       <font>
+                                          <Font size="18.0" fx:id="x121" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                              </HBox>
+                              <Region prefHeight="0.0" prefWidth="200.0" HBox.hgrow="ALWAYS" />
+                              <HBox spacing="5.0">
+                                 <children>
+                                    <Label alignment="CENTER" style="&#10;" text="Table count:" textAlignment="CENTER" wrapText="false">
+                                       <font>
+                                          <Font name="System Bold" size="18.0" fx:id="x1211" />
+                                       </font>
+                                    </Label>
+                                    <Label fx:id="tableCountLabel" alignment="CENTER" style="&#10;" text="1212" textAlignment="CENTER" wrapText="false">
+                                       <font>
+                                          <Font size="18.0" fx:id="x1211" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                              </HBox>
                            </children>
                         </HBox>
-                        <HBox spacing="5.0">
+                        <HBox>
                            <children>
-                              <Label alignment="CENTER" style="&#10;" text="Table count:" textAlignment="CENTER" wrapText="false">
-                                 <font>
-                                    <Font name="System Bold" size="18.0" fx:id="x121" />
-                                 </font>
-                              </Label>
-                              <Label fx:id="tableCountLabel" alignment="CENTER" style="&#10;" text="1212" textAlignment="CENTER" wrapText="false">
-                                 <font>
-                                    <Font size="18.0" fx:id="x1211" />
-                                 </font>
-                              </Label>
+                              <HBox spacing="5.0">
+                                 <children>
+                                    <Label alignment="CENTER" style="&#10;" text="Seated Guest Count:" textAlignment="CENTER" wrapText="false">
+                                       <font>
+                                          <Font name="System Bold" size="18.0" fx:id="x12111" />
+                                       </font>
+                                    </Label>
+                                    <Label fx:id="seatedGuestCountLabel" alignment="CENTER" style="&#10;" text="12/463 Guests" textAlignment="CENTER" wrapText="false">
+                                       <font>
+                                          <Font size="18.0" fx:id="x121111" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                              </HBox>
+                              <Region prefHeight="27.0" prefWidth="51.0" HBox.hgrow="ALWAYS" />
+                              <HBox spacing="5.0">
+                                 <children>
+                                    <Label alignment="CENTER" style="&#10;" text="Current Waitlist Size" textAlignment="CENTER" wrapText="false">
+                                       <font>
+                                          <Font name="System Bold" size="18.0" fx:id="x121111" />
+                                       </font>
+                                    </Label>
+                                    <Label fx:id="currentWaitlistSizeLabel" alignment="CENTER" style="&#10;" text="7 Parties" textAlignment="CENTER" wrapText="false">
+                                       <font>
+                                          <Font size="18.0" fx:id="x1211111" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                              </HBox>
                            </children>
                         </HBox>
                      </children>

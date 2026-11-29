@@ -44,9 +44,13 @@ public class GuiController {
         if (model == null) {
             view.setRestaurantNameText(null);
             view.setTableCountText(0);
+            view.setSeatedGuestCountText(0, 0);
+            view.setCurrentWaitlistSizeText(0);
         } else {
             view.setRestaurantNameText(model.getName());
             view.setTableCountText(model.getTables().length);
+            view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
+            view.setCurrentWaitlistSizeText(model.getWaitlistSnapshot().length);
         }
     }
 
@@ -56,7 +60,7 @@ public class GuiController {
      * @param event the menu action event
      */
     private void onNewRestaurantPressed(ActionEvent event) {
-        System.out.println(event);
+        setModel(null);
     }
 
     /**
