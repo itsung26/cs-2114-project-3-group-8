@@ -1,3 +1,4 @@
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -8,7 +9,7 @@ import java.util.NoSuchElementException;
  *
  * @param <T> the type of item the queue holds
  */
-public class WaitlistQueue<T> {
+public class WaitlistQueue<T> implements Serializable {
     private Node<T> front;
     private Node<T> rear;
     private int size;
@@ -180,7 +181,7 @@ public class WaitlistQueue<T> {
      *
      * @param <T> the type of item the node holds
      */
-    private static class Node<T> {
+    private static class Node<T> implements Serializable {
         private T data;
         private Node<T> next;
 
