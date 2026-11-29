@@ -5,9 +5,9 @@ import javax.naming.OperationNotSupportedException;
 
 /**
  * The restaurant model: a named collection of tables and a waitlist of
- * {@link Party} parties. Tables are created with {@link Table#DEFAULT_CAPACITY}
- * and numbered starting at 1. Intended to become fully serializable for
- * save/load and swappable at runtime in the future.
+ * {@link Party} parties. Tables are numbered starting at 1 and may use
+ * {@link Table#DEFAULT_CAPACITY} or a caller-specified capacity. Intended to
+ * become fully serializable for save/load and swappable at runtime.
  */
 public class Restaurant implements Serializable{
     private final String Name;
@@ -16,13 +16,31 @@ public class Restaurant implements Serializable{
 
     /**
      * Creates a restaurant with the given name, an empty waitlist, and
-     * the default set of vacant tables numbered starting at 1.
+     * {@code tableCount} vacant tables at {@link Table#DEFAULT_CAPACITY},
+     * numbered starting at 1.
      *
      * @param name the restaurant name, or {@code null} to use an empty string
+     * @param tableCount the number of tables to create; must be greater than 0
      */
     public Restaurant(String name, int tableCount) {
+        this(name, tableCount, Table.DEFAULT_CAPACITY);
+    }
+
+    /**
+     * Creates a restaurant with the given name, an empty waitlist, and
+     * {@code tableCount} vacant tables each seating {@code tableCapacity}
+     * guests, numbered starting at 1.
+     *
+     * @param name the restaurant name, or {@code null} to use an empty string
+     * @param tableCount the number of tables to create; must be greater than 0
+     * @param tableCapacity seats per table; must be greater than 0
+     */
+    public Restaurant(String name, int tableCount, int tableCapacity) {
         if (tableCount <= 0) {
             throw new IllegalArgumentException("Table count must be greater than 0.");
+        }
+        if (tableCapacity <= 0) {
+            throw new IllegalArgumentException("Table capacity must be greater than 0.");
         }
 
         // Allocate the list and queue.
@@ -32,11 +50,10 @@ public class Restaurant implements Serializable{
         // Set name to "" if name is null. Otherwise use name.
         this.Name = name == null ? "" : name;
 
-
         // Populate tables array.
         // Table numbers start at 1.
         for (int i = 0; i < tables.length; i++) {
-            tables[i] = new Table(i + 1, Table.DEFAULT_CAPACITY);
+            tables[i] = new Table(i + 1, tableCapacity);
         }
     }
 

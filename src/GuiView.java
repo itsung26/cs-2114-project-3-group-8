@@ -4,20 +4,24 @@ import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.Tab;
+import javafx.scene.control.TabPane;
+import javafx.scene.control.TextField;
 
 /**
  * Presentation layer for the JavaFX GUI. Shows the FXML scene on the primary
- * stage, updates restaurant-detail labels, and registers File-menu action
- * handlers on the cached {@link MenuItem}s.
+ * stage, updates restaurant-detail labels, switches between Restaurant and
+ * New Restaurant tabs, and registers File-menu / setup-form action handlers.
  */
 public class GuiView {
     /**
-     * The node at the very top of the scene graph, used for {@code fx:id}
-     * lookups.
+     * The following ui element references follow the following convention:
+     * Variable names must be the same as their fx:id.
      */
     private final Node rootNode;
     private final Label restaurantNameLabel;
@@ -30,10 +34,19 @@ public class GuiView {
     private final MenuItem saveButton;
     private final MenuItem saveAsButton;
     private final MenuItem quitButton;
+    private final TabPane mainTabPane;
+    private final Tab restaurantTab;
+    private final Tab newRestaurantTab;
+    private final TextField newRestaurantNameField;
+    private final TextField newRestaurantTableCountField;
+    private final TextField newRestaurantTableCapacityField;
+    private final Label newRestaurantSetupErrorLabel;
+    private final Button createNewRestaurantButton;
 
     /**
      * Attaches {@code root} to {@code stage}, shows the window, and caches
-     * labels and File-menu items looked up by {@code fx:id}.
+     * labels, tabs, setup-form controls, and File-menu items looked up by
+     * {@code fx:id}.
      *
      * @param stage the primary JavaFX stage; must not be {@code null}
      * @param root the scene graph root loaded from FXML; must not be
@@ -46,25 +59,46 @@ public class GuiView {
             throw new IllegalArgumentException("Stage and root must not be null.");
         }
 
+        // First initialize the window itself.
         Scene scene = new Scene(root);
         stage.setTitle("waitlist");
         stage.setScene(scene);
         stage.show();
 
+        // Then initialize the reference to the root node (root of the GUI tree).
         rootNode = (Node)root;
 
-        restaurantNameLabel = (Label)findNodeById("restaurantNameLabel");
-        tableCountLabel = (Label)findNodeById("tableCountLabel");
-        seatedGuestCountLabel = (Label)findNodeById("seatedGuestCountLabel");
-        currentWaitlistSizeLabel = (Label)findNodeById("currentWaitlistSizeLabel");
-        restaurantLoadStatusLabel = (Label)findNodeById("restaurantLoadStatusLabel");
+        // Finally, initialize all references to lower GUI elements by searching the tree for them.
+        // Initialize labels.
+        restaurantNameLabel = (Label)findNodeById(rootNode, "restaurantNameLabel");
+        tableCountLabel = (Label)findNodeById(rootNode, "tableCountLabel");
+        seatedGuestCountLabel = (Label)findNodeById(rootNode, "seatedGuestCountLabel");
+        currentWaitlistSizeLabel = (Label)findNodeById(rootNode, "currentWaitlistSizeLabel");
+        restaurantLoadStatusLabel = (Label)findNodeById(rootNode, "restaurantLoadStatusLabel");
+
+        // Initialize buttons.
         newRestaurantButton = findMenuItemById("newRestaurantButton");
         openRestaurantButton = findMenuItemById("openRestaurantButton");
         saveButton = findMenuItemById("saveButton");
         saveAsButton = findMenuItemById("saveAsButton");
         quitButton = findMenuItemById("quitButton");
+
+        // Initialize the tab pane and its tabs.
+        mainTabPane = (TabPane)findNodeById(rootNode, "mainTabPane");
+        restaurantTab = findTabById("restaurantTab");
+        newRestaurantTab = findTabById("newRestaurantTab");
+
+        // Inactive tab content may not be reachable via root lookup, so search
+        // within the New Restaurant tab's own content node.
+        Node setupRoot = newRestaurantTab.getContent();
+        newRestaurantNameField = (TextField)findNodeById(setupRoot, "newRestaurantNameField");
+        newRestaurantTableCountField = (TextField)findNodeById(setupRoot, "newRestaurantTableCountField");
+        newRestaurantTableCapacityField = (TextField)findNodeById(setupRoot, "newRestaurantTableCapacityField");
+        newRestaurantSetupErrorLabel = (Label)findNodeById(setupRoot, "newRestaurantSetupErrorLabel");
+        createNewRestaurantButton = (Button)findNodeById(setupRoot, "createNewRestaurantButton");
     }
 
+    //#region UI Updaters
     /**
      * Sets the text of the restaurant load-status label.
      *
@@ -126,6 +160,91 @@ public class GuiView {
         currentWaitlistSizeLabel.setText(textToDisplay);
     }
 
+    //#endregion
+
+    /**
+     * Returns the restaurant name typed into the setup form.
+     *
+     * @return the trimmed name field text; never {@code null}
+     */
+    public String getNewRestaurantNameInput() {
+        String text = newRestaurantNameField.getText();
+        return text == null ? "" : text.trim();
+    }
+
+    /**
+     * Returns the raw table-count text from the setup form.
+     *
+     * @return the trimmed table-count field text; never {@code null}
+     */
+    public String getNewRestaurantTableCountInput() {
+        String text = newRestaurantTableCountField.getText();
+        return text == null ? "" : text.trim();
+    }
+
+    /**
+     * Returns the raw seats-per-table text from the setup form.
+     *
+     * @return the trimmed capacity field text; never {@code null}
+     */
+    public String getNewRestaurantTableCapacityInput() {
+        String text = newRestaurantTableCapacityField.getText();
+        return text == null ? "" : text.trim();
+    }
+
+    /**
+     * Sets the restaurant name field on the New Restaurant form.
+     *
+     * @param name the name to display; {@code null} is treated as an empty string
+     */
+    public void setNewRestaurantNameInput(String name) {
+        name = (name == null ? "" : name);
+
+        newRestaurantNameField.setText(name);
+    }
+
+    /**
+     * Sets the number-of-tables field on the New Restaurant form.
+     *
+     * @param tableCount the value to display; {@code null} is treated as an empty string
+     */
+    public void setNewRestaurantTableCountInput(String tableCount) {
+        tableCount = (tableCount == null ? "" : tableCount);
+
+        newRestaurantTableCountField.setText(tableCount);
+    }
+
+    /**
+     * Sets the seats-per-table field on the New Restaurant form.
+     *
+     * @param tableCapacity the value to display; {@code null} is treated as an empty string
+     */
+    public void setNewRestaurantTableCapacityInput(String tableCapacity) {
+        tableCapacity = (tableCapacity == null ? "" : tableCapacity);
+
+        newRestaurantTableCapacityField.setText(tableCapacity);
+    }
+
+    /**
+     * Sets the setup-form error label text.
+     *
+     * @param message the error to show; {@code null} or empty clears it
+     */
+    public void setNewRestaurantSetupErrorText(String message) {
+        message = (message == null ? "" : message);
+
+        newRestaurantSetupErrorLabel.setText(message);
+    }
+
+    public void setActiveTab(int tabIndex) {
+        if (tabIndex < 0 || tabIndex >= mainTabPane.getTabs().size()) {
+            throw new IndexOutOfBoundsException(tabIndex);
+        }
+
+        mainTabPane.getSelectionModel().select(tabIndex);
+    }
+
+    //#region Event Add Observer Methods
     /**
      * Registers the action handler for File → New Restaurant.
      *
@@ -172,26 +291,61 @@ public class GuiView {
     }
 
     /**
-     * Looks up a descendant of {@link #rootNode} by its {@code fx:id}.
+     * Registers the action handler for Create Restaurant on the setup form.
      *
+     * @param eventHandler the handler to invoke when the button is pressed
+     */
+    public void addCreateNewRestaurantButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
+        createNewRestaurantButton.setOnAction(eventHandler);
+    }
+    //#endregion
+
+    //#region UI Searchers
+    /**
+     * Looks up a descendant of {@code start} by its {@code fx:id}.
+     *
+     * @param start the node to begin the search from; {@code null} returns
+     *              {@code null} without searching
      * @param id the node's {@code fx:id}; {@code null} or empty returns
      *           {@code null} without searching
      * @return the matching {@link Node}, or {@code null} if none is found
      */
-    private Node findNodeById(String id) {
-        if (id == null || id == "") {
+    private Node findNodeById(Node start, String id) {
+        if (start == null || id == null || id == "") {
             return null;
         }
 
-        Node found = rootNode.lookup("#" + id);
-        return found;
+        return start.lookup("#" + id);
+    }
+
+    /**
+     * Looks up a {@link Tab} under {@link #mainTabPane} by {@code fx:id}.
+     * Tabs are not scene-graph nodes, so {@link #findNodeById(Node, String)}
+     * cannot find them.
+     *
+     * @param id the tab's {@code fx:id}; {@code null} or empty returns
+     *           {@code null} without searching
+     * @return the matching {@link Tab}, or {@code null} if none is found
+     */
+    private Tab findTabById(String id) {
+        if (id == null || id == "" || mainTabPane == null) {
+            return null;
+        }
+
+        for (Tab tab : mainTabPane.getTabs()) {
+            if (id.equals(tab.getId())) {
+                return tab;
+            }
+        }
+
+        return null;
     }
 
     /**
      * Looks up a {@link MenuItem} under this view's {@link MenuBar} by
      * {@code fx:id}. Menu items are not scene-graph nodes, so
-     * {@link #findNodeById(String)} cannot find them. Assumes the menu bar
-     * contains exactly one {@link Menu} (the File menu).
+     * {@link #findNodeById(Node, String)} cannot find them. Assumes the menu
+     * bar contains exactly one {@link Menu} (the File menu).
      *
      * @param id the menu item's {@code fx:id}; {@code null} or empty returns
      *           {@code null} without searching
@@ -202,7 +356,7 @@ public class GuiView {
             return null;
         }
 
-        MenuBar menuBar = (MenuBar)findNodeById("menuBar");
+        MenuBar menuBar = (MenuBar)findNodeById(rootNode, "menuBar");
         if (menuBar == null) {
             return null;
         }
@@ -216,4 +370,5 @@ public class GuiView {
 
         return null;
     }
+    //#endregion
 }

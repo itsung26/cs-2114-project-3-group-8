@@ -27,11 +27,13 @@ public class GuiController {
         this.window = window;
         setModel(model);
 
+        // Subscribe observers to observable events.
         view.addnewRestaurantButtonEventHandler(e -> onNewRestaurantPressed(e));
         view.addopenRestaurantButtonEventHandler(e -> onOpenRestaurantPressed(e));
         view.addsaveButtonEventHandler(e -> onSavePressed(e));
         view.addsaveAsButtonEventHandler(e -> onSaveAsPressed(e));
         view.addquitButtonEventHandler(e -> onQuitPressed(e));
+        view.addCreateNewRestaurantButtonEventHandler(e -> onCreateNewRestaurantPressed(e));
     }
 
     public Restaurant getModel() {
@@ -58,11 +60,63 @@ public class GuiController {
 
     /**
      * Handles File -> New Restaurant from the FXML menu.
+     * Selects the New Restaurant tab.
+     * This handler handles when the MenuItem button is clicked, not the
+     * button in the "New Restaurant" tab (see {@link #onCreateNewRestaurantPressed}).
      *
      * @param event the menu action event
      */
     private void onNewRestaurantPressed(ActionEvent event) {
-        setModel(new Restaurant("Test Restaurant", 10));
+        view.setActiveTab(1);
+    }
+
+    /**
+     * Handles Create Restaurant on the New Restaurant tab.
+     * Validates inputs, builds a {@link Restaurant}, then selects the Restaurant tab.
+     *
+     * @param event the button action event
+     */
+    private void onCreateNewRestaurantPressed(ActionEvent event) {
+        String name = view.getNewRestaurantNameInput();
+        String tableCountText = view.getNewRestaurantTableCountInput();
+        String tableCapacityText = view.getNewRestaurantTableCapacityInput();
+
+        if (name.isEmpty()) {
+            view.setNewRestaurantSetupErrorText("Restaurant name is required.");
+            return;
+        }
+
+        int tableCount;
+        try {
+            tableCount = Integer.parseInt(tableCountText);
+        } catch (NumberFormatException e) {
+            view.setNewRestaurantSetupErrorText("Number of tables must be a whole number.");
+            return;
+        }
+        if (tableCount <= 0) {
+            view.setNewRestaurantSetupErrorText("Number of tables must be greater than 0.");
+            return;
+        }
+
+        int tableCapacity;
+        try {
+            tableCapacity = Integer.parseInt(tableCapacityText);
+        } catch (NumberFormatException e) {
+            view.setNewRestaurantSetupErrorText("Seats per table must be a whole number.");
+            return;
+        }
+        if (tableCapacity <= 0) {
+            view.setNewRestaurantSetupErrorText("Seats per table must be greater than 0.");
+            return;
+        }
+
+        // Clear the text fields.
+        view.setNewRestaurantNameInput(null);
+        view.setNewRestaurantTableCountInput(null);
+        view.setNewRestaurantTableCapacityInput(null);
+        view.setNewRestaurantSetupErrorText(null);
+
+        setModel(new Restaurant(name, tableCount, tableCapacity));
     }
 
     /**
