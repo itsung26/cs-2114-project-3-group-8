@@ -57,7 +57,7 @@ public class GuiMain extends Application {
             FXMLLoader guiLoader = new FXMLLoader(getGuiBlueprintUrl());
             guiLoader.setController(controller); // Required for @FXML to work in the controller.
             Parent root = guiLoader.load();
-            view.showGui(primaryStage, root);
+            view.initialize(primaryStage, root);
         } catch (IOException e) {
             e.printStackTrace();
             Platform.exit();
