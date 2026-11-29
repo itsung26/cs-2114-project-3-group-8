@@ -1,10 +1,13 @@
-import javax.naming.OperationNotSupportedException;
-
+import javafx.event.ActionEvent;
+import javafx.event.EventHandler;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.scene.control.Label;
+import javafx.scene.control.Menu;
+import javafx.scene.control.MenuBar;
+import javafx.scene.control.MenuItem;
 
 /**
  * Presentation layer for the JavaFX GUI. Handles window setup on the primary
@@ -19,20 +22,13 @@ public class GuiView {
      * reach lower nodes in the tree.
      */
     private Node rootNode;
-
-    /**
-     * Label that shows the current restaurant name ({@code fx:id}
-     * {@code restaurantNameLabel}). Resolved during
-     * {@link #initialize(Stage, Parent)}.
-     */
     private Label restaurantNameLabel;
-
-    /**
-     * Label that shows the restaurant's table count ({@code fx:id}
-     * {@code tableCountLabel}). Resolved during
-     * {@link #initialize(Stage, Parent)}.
-     */
     private Label tableCountLabel;
+    private MenuItem newRestaurantButton;
+    private MenuItem openRestaurantButton;
+    private MenuItem saveButton;
+    private MenuItem saveAsButton;
+    private MenuItem quitButton;
 
     /**
      * Attaches {@code root} to {@code stage}, shows the window, and caches
@@ -58,6 +54,11 @@ public class GuiView {
 
         restaurantNameLabel = (Label)findNodeById("restaurantNameLabel");
         tableCountLabel = (Label)findNodeById("tableCountLabel");
+        newRestaurantButton = findMenuItemById("newRestaurantButton");
+        openRestaurantButton = findMenuItemById("openRestaurantButton");
+        saveButton = findMenuItemById("saveButton");
+        saveAsButton = findMenuItemById("saveAsButton");
+        quitButton = findMenuItemById("quitButton");
     }
 
     /**
@@ -91,6 +92,36 @@ public class GuiView {
         tableCountLabel.setText(numberString);
     }
 
+    public void addnewRestaurantButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
+        throwIfNotInitialized();
+
+        newRestaurantButton.setOnAction(eventHandler);
+    }
+
+    public void addopenRestaurantButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
+        throwIfNotInitialized();
+
+        openRestaurantButton.setOnAction(eventHandler);
+    }
+
+    public void addsaveButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
+        throwIfNotInitialized();
+
+        saveButton.setOnAction(eventHandler);
+    }
+
+    public void addsaveAsButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
+        throwIfNotInitialized();
+
+        saveAsButton.setOnAction(eventHandler);
+    }
+
+    public void addquitButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
+        throwIfNotInitialized();
+
+        quitButton.setOnAction(eventHandler);
+    }
+
     /**
      * Looks up a descendant of {@link #rootNode} by its {@code fx:id}.
      * Requires that {@link #initialize(Stage, Parent)} has already run.
@@ -108,6 +139,37 @@ public class GuiView {
 
         Node found = rootNode.lookup("#" + id);
         return found;
+    }
+
+    /**
+     * Looks up a {@link MenuItem} under this view's {@link MenuBar} by
+     * {@code fx:id}. Menu items are not scene-graph nodes, so
+     * {@link #findNodeById(String)} cannot find them.
+     *
+     * @param id the menu item's {@code fx:id}; {@code null} or empty returns
+     *           {@code null} without searching
+     * @return the matching {@link MenuItem}, or {@code null} if none is found
+     * @throws IllegalStateException if this view has not been initialized
+     */
+    private MenuItem findMenuItemById(String id) {
+        throwIfNotInitialized();
+        if (id == null || id == "") {
+            return null;
+        }
+
+        MenuBar menuBar = (MenuBar)findNodeById("menuBar");
+        if (menuBar == null) {
+            return null;
+        }
+
+        Menu menu = menuBar.getMenus().get(0);
+        for (MenuItem item : menu.getItems()) {
+            if (id.equals(item.getId())) {
+                return item;
+            }
+        }
+
+        return null;
     }
 
     /**

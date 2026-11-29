@@ -70,7 +70,7 @@ public class GuiMain extends Application {
     public void stop() throws Exception {
         System.out.println("goodbye world");
     }
-
+    
     /**
      * Resolves {@link #GUI_BLUEPRINT_PATH} relative to the process working
      * directory and returns it as a URL for {@link FXMLLoader}.

@@ -48,17 +48,17 @@
 
 <VBox prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
   <children>
-    <MenuBar VBox.vgrow="NEVER">
+    <MenuBar fx:id="menuBar" VBox.vgrow="NEVER">
       <menus>
         <Menu mnemonicParsing="false" text="File">
           <items>
-            <MenuItem mnemonicParsing="false" onAction="#onNewRestaurantPressed" text="New Restaurant" />
-            <MenuItem mnemonicParsing="false" onAction="#onOpenRestaurantPressed" text="Open Restaurant…" />
+            <MenuItem fx:id="newRestaurantButton" mnemonicParsing="false" text="New Restaurant" />
+            <MenuItem fx:id="openRestaurantButton" mnemonicParsing="false" text="Open Restaurant…" />
             <SeparatorMenuItem mnemonicParsing="false" />
-            <MenuItem mnemonicParsing="false" onAction="#onSavePressed" text="Save" />
-                  <MenuItem mnemonicParsing="false" onAction="#onSaveAsPressed" text="Save As..." />
+            <MenuItem fx:id="saveButton" mnemonicParsing="false" text="Save" />
+                  <MenuItem fx:id="saveAsButton" mnemonicParsing="false" text="Save As..." />
             <SeparatorMenuItem mnemonicParsing="false" />
-            <MenuItem mnemonicParsing="false" onAction="#onQuitPressed" text="Quit" />
+            <MenuItem fx:id="quitButton" mnemonicParsing="false" text="Quit" />
           </items>
         </Menu>
       </menus>
