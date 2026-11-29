@@ -1,10 +1,10 @@
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
-import javafx.fxml.FXML;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 
 /**
  * JavaFX controller for the waitlist GUI. Holds the {@link Restaurant} model
@@ -42,11 +42,13 @@ public class GuiController {
         this.model = model;
 
         if (model == null) {
+            view.setRestaurantLoadStatusText("No Restaurant Loaded");
             view.setRestaurantNameText(null);
             view.setTableCountText(0);
             view.setSeatedGuestCountText(0, 0);
             view.setCurrentWaitlistSizeText(0);
         } else {
+            view.setRestaurantLoadStatusText(model.getName());
             view.setRestaurantNameText(model.getName());
             view.setTableCountText(model.getTables().length);
             view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
@@ -55,16 +57,16 @@ public class GuiController {
     }
 
     /**
-     * Handles File → New Restaurant from the FXML menu.
+     * Handles File -> New Restaurant from the FXML menu.
      *
      * @param event the menu action event
      */
     private void onNewRestaurantPressed(ActionEvent event) {
-        setModel(null);
+        setModel(new Restaurant("Test Restaurant", 10));
     }
 
     /**
-     * Handles File → Open Restaurant from the FXML menu.
+     * Handles File -> Open Restaurant from the FXML menu.
      *
      * @param event the menu action event
      */
@@ -72,29 +74,47 @@ public class GuiController {
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Open RESTAURANT file");
         chooser.setInitialDirectory(new File("savedata/restaurants"));
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Restaurant Models", "*.RESTAURANT"));
 
         File file = chooser.showOpenDialog(window);
 
         if (file != null) {
-            throw new UnsupportedOperationException("Not implemented");
+            Restaurant newModel = null;
+
+            try {
+                newModel = RestaurantParser.readModel(file.getAbsolutePath());
+            } catch (FileNotFoundException e) {
+                e.printStackTrace();
+                return;
+            }
+
+            setModel(newModel);
         }
     }
 
     /**
-     * Handles File → Save from the FXML menu.
+     * Handles File -> Save from the FXML menu.
      *
      * @param event the menu action event
      */
     private void onSavePressed(ActionEvent event) {
-        System.out.println(event);
+        if (model == null) {
+            return;
+        }
+
+        RestaurantParser.writeModel(model);
     }
 
     /**
-     * Handles File → Save As from the FXML menu.
+     * Handles File -> Save As from the FXML menu.
      *
      * @param event the menu action event
      */
     private void onSaveAsPressed(ActionEvent event) {
+        if (model == null) {
+            return;
+        }
+
         FileChooser chooser = new FileChooser();
         chooser.setTitle("Select Save Directory");
         chooser.setInitialDirectory(new File("savedata/restaurants"));
@@ -104,12 +124,12 @@ public class GuiController {
         File fileToSave = chooser.showSaveDialog(window);
 
         if (fileToSave != null) {
-            throw new UnsupportedOperationException("Not implemented");
+            RestaurantParser.writeModel(model, fileToSave.getAbsolutePath());
         }
     }
 
     /**
-     * Handles File → Quit from the FXML menu.
+     * Handles File -> Quit from the FXML menu.
      * Requests a JavaFX application shutdown via {@link Platform#exit()}.
      *
      * @param event the menu action event

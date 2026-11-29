@@ -24,6 +24,7 @@ public class GuiView {
     private final Label tableCountLabel;
     private final Label seatedGuestCountLabel;
     private final Label currentWaitlistSizeLabel;
+    private final Label restaurantLoadStatusLabel;
     private final MenuItem newRestaurantButton;
     private final MenuItem openRestaurantButton;
     private final MenuItem saveButton;
@@ -56,11 +57,24 @@ public class GuiView {
         tableCountLabel = (Label)findNodeById("tableCountLabel");
         seatedGuestCountLabel = (Label)findNodeById("seatedGuestCountLabel");
         currentWaitlistSizeLabel = (Label)findNodeById("currentWaitlistSizeLabel");
+        restaurantLoadStatusLabel = (Label)findNodeById("restaurantLoadStatusLabel");
         newRestaurantButton = findMenuItemById("newRestaurantButton");
         openRestaurantButton = findMenuItemById("openRestaurantButton");
         saveButton = findMenuItemById("saveButton");
         saveAsButton = findMenuItemById("saveAsButton");
         quitButton = findMenuItemById("quitButton");
+    }
+
+    /**
+     * Sets the text of the restaurant load-status label.
+     *
+     * @param status the status message to display; {@code null} is treated as
+     *               an empty string
+     */
+    public void setRestaurantLoadStatusText(String status) {
+        status = (status == null ? "" : status);
+
+        restaurantLoadStatusLabel.setText(status);
     }
 
     /**
