@@ -113,7 +113,7 @@ public class RestaurantParserTest {
     }
 
     /**
-     * Verifies that {@link RestaurantParser#readModels()} loads every valid
+     * Verifies that {@link RestaurantParser#readModelsFromDefaultPath()} loads every valid
      * .RESTAURANT file under {@link RestaurantParser#DEFAULT_PATH}, and skips
      * non-matching or unloadable files.
      */
@@ -142,7 +142,7 @@ public class RestaurantParserTest {
                 out.write(new byte[] { 9, 9, 9 });
             }
 
-            Restaurant[] models = RestaurantParser.readModels();
+            Restaurant[] models = RestaurantParser.readModelsFromDefaultPath();
             assertNotNull(models);
             assertTrue(containsRestaurant(models, first));
             assertTrue(containsRestaurant(models, second));

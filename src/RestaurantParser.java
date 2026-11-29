@@ -74,7 +74,7 @@ public class RestaurantParser {
     // Reads every .RESTAURANT file under the default relative savedata directory
     // and returns the loaded models. Files that fail to load are skipped. If the
     // directory is missing or empty, returns an empty array.
-    public static Restaurant[] readModels() {
+    public static Restaurant[] readModelsFromDefaultPath() {
         File directory = new File(DEFAULT_PATH);
         File[] files = directory.listFiles();
         if (files == null || files.length == 0) {
