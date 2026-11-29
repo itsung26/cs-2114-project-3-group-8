@@ -36,7 +36,8 @@ public class RestaurantTest {
     /**
      * Verifies that {@link Restaurant#getTables()} returns the requested number of
      * vacant tables numbered starting at 1, each with
-     * {@link Table#DEFAULT_CAPACITY}.
+     * {@link Table#DEFAULT_CAPACITY}, and that mutating the returned array does
+     * not change the restaurant's tables.
      */
     @Test
     void testGetTables() {
@@ -49,6 +50,12 @@ public class RestaurantTest {
             assertEquals(Table.DEFAULT_CAPACITY, tables[i].getCapacity());
             assertFalse(tables[i].isOccupied());
         }
+
+        Table originalFirst = tables[0];
+        tables[0] = new Table(99, 1);
+        Table[] unchanged = restaurant.getTables();
+        assertEquals(originalFirst, unchanged[0]);
+        assertEquals(1, unchanged[0].getTableNumber());
     }
 
     /**

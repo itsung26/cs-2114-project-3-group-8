@@ -44,12 +44,18 @@ public class Restaurant implements Serializable{
     }
 
     /**
-     * Returns the tables in this restaurant.
+     * Returns a copy of the tables in this restaurant.
      *
-     * @return the live table array; callers that mutate it affect this restaurant
+     * @return the a copy of the tables array owned by this restaurant
      */
     public Table[] getTables() {
-        return tables;
+        Table[] copiedTables = new Table[tables.length];
+        
+        for (int i = 0; i < tables.length; i++) {
+            copiedTables[i] = tables[i];
+        }
+
+        return copiedTables;
     }
 
     /**
