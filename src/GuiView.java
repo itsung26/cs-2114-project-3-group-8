@@ -10,12 +10,14 @@ import javafx.scene.control.MenuBar;
 import javafx.scene.control.MenuItem;
 
 /**
- * Presentation layer for the JavaFX GUI. Handles window setup on the primary
- * stage and updates labeled controls.
+ * Presentation layer for the JavaFX GUI. Shows the FXML scene on the primary
+ * stage, updates restaurant-detail labels, and registers File-menu action
+ * handlers on the cached {@link MenuItem}s.
  */
 public class GuiView {
     /**
-     * The node at the very top of the tree.
+     * The node at the very top of the scene graph, used for {@code fx:id}
+     * lookups.
      */
     private final Node rootNode;
     private final Label restaurantNameLabel;
@@ -30,7 +32,7 @@ public class GuiView {
 
     /**
      * Attaches {@code root} to {@code stage}, shows the window, and caches
-     * labeled controls looked up by {@code fx:id}.
+     * labels and File-menu items looked up by {@code fx:id}.
      *
      * @param stage the primary JavaFX stage; must not be {@code null}
      * @param root the scene graph root loaded from FXML; must not be
@@ -75,8 +77,8 @@ public class GuiView {
     }
 
     /**
-     * Sets the text of the table count label to the decimal form of
-     * {@code tableCount}.
+     * Sets the table count label to {@code "<n> Tables"}, where {@code n} is
+     * the decimal form of {@code tableCount}.
      *
      * @param tableCount the number of tables to display
      */
@@ -87,33 +89,70 @@ public class GuiView {
         tableCountLabel.setText(textToDisplay);
     }
 
+    /**
+     * Sets the seated-guest label to
+     * {@code "<currentGuests>/<maximumGuests> Guests"}.
+     *
+     * @param currentGuests the number of guests currently seated
+     * @param maximumGuests the restaurant's total seating capacity
+     */
     public void setSeatedGuestCountText(int currentGuests, int maximumGuests) {
         String textToDisplay = String.valueOf(currentGuests) + "/" + String.valueOf(maximumGuests) + " Guests";
         seatedGuestCountLabel.setText(textToDisplay);
     }
 
+    /**
+     * Sets the waitlist-size label to {@code "<partiesWaiting> Parties"}.
+     *
+     * @param partiesWaiting the number of parties currently on the waitlist
+     */
     public void setCurrentWaitlistSizeText(int partiesWaiting) {
         String textToDisplay = String.valueOf(partiesWaiting);
         textToDisplay += " Parties";
         currentWaitlistSizeLabel.setText(textToDisplay);
     }
 
+    /**
+     * Registers the action handler for File → New Restaurant.
+     *
+     * @param eventHandler the handler to invoke when the menu item is chosen
+     */
     public void addnewRestaurantButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
         newRestaurantButton.setOnAction(eventHandler);
     }
 
+    /**
+     * Registers the action handler for File → Open Restaurant.
+     *
+     * @param eventHandler the handler to invoke when the menu item is chosen
+     */
     public void addopenRestaurantButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
         openRestaurantButton.setOnAction(eventHandler);
     }
 
+    /**
+     * Registers the action handler for File → Save.
+     *
+     * @param eventHandler the handler to invoke when the menu item is chosen
+     */
     public void addsaveButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
         saveButton.setOnAction(eventHandler);
     }
 
+    /**
+     * Registers the action handler for File → Save As.
+     *
+     * @param eventHandler the handler to invoke when the menu item is chosen
+     */
     public void addsaveAsButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
         saveAsButton.setOnAction(eventHandler);
     }
 
+    /**
+     * Registers the action handler for File → Quit.
+     *
+     * @param eventHandler the handler to invoke when the menu item is chosen
+     */
     public void addquitButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
         quitButton.setOnAction(eventHandler);
     }
@@ -137,7 +176,8 @@ public class GuiView {
     /**
      * Looks up a {@link MenuItem} under this view's {@link MenuBar} by
      * {@code fx:id}. Menu items are not scene-graph nodes, so
-     * {@link #findNodeById(String)} cannot find them.
+     * {@link #findNodeById(String)} cannot find them. Assumes the menu bar
+     * contains exactly one {@link Menu} (the File menu).
      *
      * @param id the menu item's {@code fx:id}; {@code null} or empty returns
      *           {@code null} without searching
