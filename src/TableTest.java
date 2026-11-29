@@ -74,6 +74,26 @@ public class TableTest {
     }
 
     /**
+     * Verifies that {@link Table#getSeatedGuestCount()} returns the seated
+     * party's size when occupied, and {@code 0} when vacant.
+     */
+    @Test
+    void testGetSeatedGuestCount() {
+        Party party = new Party("Smith", 4);
+        Table occupied = new Table(1, 4, party);
+        Table vacant = new Table(2, 4);
+
+        assertEquals(4, occupied.getSeatedGuestCount());
+        assertEquals(0, vacant.getSeatedGuestCount());
+
+        vacant.setSeatedParty(party);
+        assertEquals(4, vacant.getSeatedGuestCount());
+
+        occupied.setSeatedParty(null);
+        assertEquals(0, occupied.getSeatedGuestCount());
+    }
+
+    /**
      * Verifies that {@link Table#getTableNumber()} returns the table number
      * supplied to the constructor.
      */

@@ -14,7 +14,6 @@ public class Restaurant implements Serializable{
     private final String Name;
     private final WaitlistQueue<Party> waitlistQueue;
     private final Table[] tables;
-    private final int tableCount;
 
     /**
      * Creates a restaurant with the given name, an empty waitlist, and
@@ -33,7 +32,6 @@ public class Restaurant implements Serializable{
 
         // Set name to "" if name is null. Otherwise use name.
         this.Name = name == null ? "" : name;
-        this.tableCount = tableCount;
 
 
         // Populate tables array.
@@ -50,7 +48,7 @@ public class Restaurant implements Serializable{
      */
     public Table[] getTables() {
         Table[] copiedTables = new Table[tables.length];
-        
+
         for (int i = 0; i < tables.length; i++) {
             copiedTables[i] = tables[i];
         }
@@ -65,6 +63,33 @@ public class Restaurant implements Serializable{
      */
     public String getName() {
         return Name;
+    }
+
+    /**
+     * Returns the maximum number of guests this restaurant can seat,
+     * which is the sum of every table's capacity.
+     *
+     * @return the total seating capacity across all tables
+     */
+    public int getGuestCapacity() {
+        int total = 0;
+        for (Table table : tables) {
+            total += table.getCapacity();
+        }
+        return total;
+    }
+
+    /**
+     * Returns the total number of guests currently seated in this restaurant.
+     *
+     * @return the sum of seated guest counts across all tables
+     */
+    public int getGuestCount() {
+        int total = 0;
+        for (Table table : tables) {
+            total += table.getSeatedGuestCount();
+        }
+        return total;
     }
 
     /**

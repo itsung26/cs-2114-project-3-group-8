@@ -85,6 +85,18 @@ public class Table implements Serializable {
     }
 
     /**
+     * Returns the number of guests currently seated at this table.
+     *
+     * @return the seated party's size, or {@code 0} if the table is vacant
+     */
+    public int getSeatedGuestCount() {
+        if (seatedParty == null) {
+            return 0;
+        }
+        return seatedParty.getSize();
+    }
+
+    /**
      * Returns whether this table is equal to the given object.
      * Two tables are equal when they have the same table number, capacity,
      * and seated party (including both being vacant).

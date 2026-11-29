@@ -59,6 +59,35 @@ public class RestaurantTest {
     }
 
     /**
+     * Verifies that {@link Restaurant#getGuestCapacity()} returns the sum of
+     * every table's capacity.
+     */
+    @Test
+    void testGetGuestCapacity() {
+        Restaurant restaurant = new Restaurant("Test", 12);
+
+        assertEquals(12 * Table.DEFAULT_CAPACITY, restaurant.getGuestCapacity());
+    }
+
+    /**
+     * Verifies that {@link Restaurant#getGuestCount()} returns {@code 0} when
+     * no tables are occupied, and the sum of seated party sizes otherwise.
+     */
+    @Test
+    void testGetGuestCount() throws OperationNotSupportedException {
+        Restaurant restaurant = new Restaurant("Test", 2);
+        assertEquals(0, restaurant.getGuestCount());
+
+        restaurant.addPartyToWaitlist(new Party("Smith", 4));
+        restaurant.addPartyToWaitlist(new Party("Jones", 2));
+        restaurant.seatNextParty();
+        assertEquals(4, restaurant.getGuestCount());
+
+        restaurant.seatNextParty();
+        assertEquals(6, restaurant.getGuestCount());
+    }
+
+    /**
      * Verifies that {@link Restaurant#getWaitTimeEstimate(int)} returns
      * {@code 0} when a vacant table can fit the party, the seated party's
      * dining-time estimate when only occupied tables can fit, and the
