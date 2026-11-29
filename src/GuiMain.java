@@ -45,16 +45,20 @@ public class GuiMain extends Application {
         view = new GuiView();
         controller = new GuiController(model, view, primaryStage);
         
+        // Load the GUI from the blueprint and initialize the view with the loaded GUI.
+        // The GUI loads as a root node in a tree hierarchy.
+        Parent rootNode;
         try {
             FXMLLoader guiLoader = new FXMLLoader(getGuiBlueprintUrl());
-            guiLoader.setController(controller); // Required for @FXML to work in the controller.
-            Parent rootNode = guiLoader.load();
-            view.initialize(primaryStage, rootNode);
+            guiLoader.setController(controller); // Must be set before load for @FXML to work.
+            rootNode = guiLoader.load();
         } catch (IOException e) {
             e.printStackTrace();
             Platform.exit();
             return;
         }
+        
+        view.initialize(primaryStage, rootNode);
     }
 
     /**

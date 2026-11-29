@@ -3,6 +3,7 @@ import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
+import javafx.stage.DirectoryChooser;
 
 import java.io.File;
 
@@ -13,8 +14,8 @@ import java.io.File;
  */
 public class GuiController {
     private Restaurant model;
-    private GuiView view;
-    private Stage window;
+    private final GuiView view;
+    private final Stage window;
 
     /**
      * Creates a controller wired to the given model and view.
@@ -46,11 +47,14 @@ public class GuiController {
     @FXML
     private void onOpenRestaurantPressed(ActionEvent event) {
         FileChooser chooser = new FileChooser();
-        chooser.setTitle("Open File");
+        chooser.setTitle("Open RESTAURANT file");
+        chooser.setInitialDirectory(new File("savedata/restaurants"));
 
         File file = chooser.showOpenDialog(window);
 
-        System.out.println(file);
+        if (file != null) {
+            throw new UnsupportedOperationException("Not implemented");
+        }
     }
 
     /**
@@ -70,7 +74,17 @@ public class GuiController {
      */
     @FXML
     private void onSaveAsPressed(ActionEvent event) {
-        System.out.println(event);
+        FileChooser chooser = new FileChooser();
+        chooser.setTitle("Select Save Directory");
+        chooser.setInitialDirectory(new File("savedata/restaurants"));
+        chooser.setInitialFileName(model.getName() + ".RESTAURANT");
+        chooser.getExtensionFilters().add(new FileChooser.ExtensionFilter("Restaurant Models", "*.RESTAURANT"));
+
+        File fileToSave = chooser.showSaveDialog(window);
+
+        if (fileToSave != null) {
+            throw new UnsupportedOperationException("Not implemented");
+        }
     }
 
     /**

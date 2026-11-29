@@ -6,12 +6,12 @@ import javax.naming.OperationNotSupportedException;
 
 /**
  * The restaurant model: a named collection of tables and a waitlist of
- * {@link Party} parties. Defaults to 12 tables of capacity 4 each.
- * Intended to become fully serializable for save/load and swappable at
- * runtime in the future.
+ * {@link Party} parties. Tables are created with {@link Table#DEFAULT_CAPACITY}
+ * and numbered starting at 1. Intended to become fully serializable for
+ * save/load and swappable at runtime in the future.
  */
 public class Restaurant implements Serializable{
-    private final String restaurantName;
+    private final String Name;
     private final WaitlistQueue<Party> waitlistQueue;
     private final Table[] tables;
     private final int tableCount;
@@ -32,7 +32,7 @@ public class Restaurant implements Serializable{
         tables = new Table[tableCount];
 
         // Set name to "" if name is null. Otherwise use name.
-        this.restaurantName = name == null ? "" : name;
+        this.Name = name == null ? "" : name;
         this.tableCount = tableCount;
 
 
@@ -50,6 +50,15 @@ public class Restaurant implements Serializable{
      */
     public Table[] getTables() {
         return tables;
+    }
+
+    /**
+     * Returns the name of this restaurant.
+     *
+     * @return the restaurant name; never {@code null} (empty string if none was given)
+     */
+    public String getName() {
+        return Name;
     }
 
     /**
