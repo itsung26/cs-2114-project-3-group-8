@@ -33,18 +33,26 @@
 -->
 
 <?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.SeparatorMenuItem?>
 <?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Pane?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.paint.Color?>
+<?import javafx.scene.shape.Rectangle?>
 <?import javafx.scene.text.Font?>
 
 <VBox prefHeight="600.0" prefWidth="900.0" xmlns="http://javafx.com/javafx/26" xmlns:fx="http://javafx.com/fxml/1">
@@ -64,8 +72,12 @@
         </Menu>
       </menus>
     </MenuBar>
-    <SplitPane dividerPositions="0.7771173848439823" focusTraversable="true" prefHeight="-1.0" prefWidth="-1.0" VBox.vgrow="ALWAYS">
-      <items>
+    <TabPane fx:id="mainTabPane" tabClosingPolicy="UNAVAILABLE" VBox.vgrow="ALWAYS">
+      <tabs>
+        <Tab fx:id="restaurantTab" text="Restaurant">
+          <content>
+        <SplitPane fx:id="restaurantWorkspace" dividerPositions="0.7615" focusTraversable="true" prefHeight="-1.0" prefWidth="-1.0">
+          <items>
             <VBox>
                <children>
             <Label alignment="CENTER" prefWidth="-1.0" style="&#10;" text="Restaurant Details" textAlignment="CENTER" wrapText="false">
@@ -74,7 +86,6 @@
               </font>
             </Label>
                   <Separator />
-                  <Separator opacity="0.0" prefHeight="241.0" prefWidth="363.0" />
                   <VBox>
                      <children>
                         <HBox>
@@ -147,14 +158,303 @@
                   </VBox>
                </children>
             </VBox>
-            <VBox alignment="TOP_CENTER">
+            <!-- minWidth keeps ~23.85% of the 900px window (~215px), so the divider cannot pass ~0.7615. -->
+            <VBox alignment="TOP_CENTER" minWidth="215.0">
                <children>
             <Label alignment="CENTER" font="$x1" style="&#10;" text="Seating Map" textAlignment="CENTER" wrapText="false" />
                   <Separator />
+                  <ScrollPane fitToWidth="true" VBox.vgrow="ALWAYS">
+                     <content>
+                        <!-- Example tiles only; GuiView will clear and rebuild these at runtime. -->
+                        <FlowPane fx:id="seatingMapGrid" hgap="10.0" prefWrapLength="180.0" vgap="10.0">
+                           <padding>
+                              <Insets bottom="10.0" left="10.0" right="10.0" top="10.0" />
+                           </padding>
+                           <children>
+                              <StackPane prefHeight="72.0" prefWidth="72.0">
+                                 <children>
+                                    <Rectangle arcHeight="12.0" arcWidth="12.0" fill="#DCE8D4" height="72.0" stroke="#5F7A57" strokeWidth="1.5" width="72.0" />
+                                    <VBox alignment="CENTER" mouseTransparent="true" spacing="2.0">
+                                       <children>
+                                          <Label text="T1">
+                                             <font>
+                                                <Font name="System Bold" size="14.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </StackPane>
+                              <StackPane prefHeight="72.0" prefWidth="72.0">
+                                 <children>
+                                    <Rectangle arcHeight="12.0" arcWidth="12.0" fill="#E8C9C4" height="72.0" stroke="#8A4F46" strokeWidth="1.5" width="72.0" />
+                                    <VBox alignment="CENTER" mouseTransparent="true" spacing="2.0">
+                                       <children>
+                                          <Label text="T2">
+                                             <font>
+                                                <Font name="System Bold" size="14.0" />
+                                             </font>
+                                          </Label>
+                                          <Label text="Smith">
+                                             <font>
+                                                <Font size="10.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </StackPane>
+                              <StackPane prefHeight="72.0" prefWidth="72.0">
+                                 <children>
+                                    <Rectangle arcHeight="12.0" arcWidth="12.0" fill="#DCE8D4" height="72.0" stroke="#5F7A57" strokeWidth="1.5" width="72.0" />
+                                    <VBox alignment="CENTER" mouseTransparent="true" spacing="2.0">
+                                       <children>
+                                          <Label text="T3">
+                                             <font>
+                                                <Font name="System Bold" size="14.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </StackPane>
+                              <StackPane prefHeight="72.0" prefWidth="72.0">
+                                 <children>
+                                    <Rectangle arcHeight="12.0" arcWidth="12.0" fill="#DCE8D4" height="72.0" stroke="#5F7A57" strokeWidth="1.5" width="72.0" />
+                                    <VBox alignment="CENTER" mouseTransparent="true" spacing="2.0">
+                                       <children>
+                                          <Label text="T4">
+                                             <font>
+                                                <Font name="System Bold" size="14.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </StackPane>
+                              <StackPane prefHeight="72.0" prefWidth="72.0">
+                                 <children>
+                                    <Rectangle arcHeight="12.0" arcWidth="12.0" fill="#DCE8D4" height="72.0" stroke="#5F7A57" strokeWidth="1.5" width="72.0" />
+                                    <VBox alignment="CENTER" mouseTransparent="true" spacing="2.0">
+                                       <children>
+                                          <Label text="T5">
+                                             <font>
+                                                <Font name="System Bold" size="14.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </StackPane>
+                              <StackPane prefHeight="72.0" prefWidth="72.0">
+                                 <children>
+                                    <Rectangle arcHeight="12.0" arcWidth="12.0" fill="#DCE8D4" height="72.0" stroke="#5F7A57" strokeWidth="1.5" width="72.0" />
+                                    <VBox alignment="CENTER" mouseTransparent="true" spacing="2.0">
+                                       <children>
+                                          <Label text="T6">
+                                             <font>
+                                                <Font name="System Bold" size="14.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </StackPane>
+                              <StackPane prefHeight="72.0" prefWidth="72.0">
+                                 <children>
+                                    <Rectangle arcHeight="12.0" arcWidth="12.0" fill="#DCE8D4" height="72.0" stroke="#5F7A57" strokeWidth="1.5" width="72.0" />
+                                    <VBox alignment="CENTER" mouseTransparent="true" spacing="2.0">
+                                       <children>
+                                          <Label text="T7">
+                                             <font>
+                                                <Font name="System Bold" size="14.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </StackPane>
+                              <StackPane prefHeight="72.0" prefWidth="72.0">
+                                 <children>
+                                    <Rectangle arcHeight="12.0" arcWidth="12.0" fill="#DCE8D4" height="72.0" stroke="#5F7A57" strokeWidth="1.5" width="72.0" />
+                                    <VBox alignment="CENTER" mouseTransparent="true" spacing="2.0">
+                                       <children>
+                                          <Label text="T8">
+                                             <font>
+                                                <Font name="System Bold" size="14.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </StackPane>
+                              <StackPane prefHeight="72.0" prefWidth="72.0">
+                                 <children>
+                                    <Rectangle arcHeight="12.0" arcWidth="12.0" fill="#DCE8D4" height="72.0" stroke="#5F7A57" strokeWidth="1.5" width="72.0" />
+                                    <VBox alignment="CENTER" mouseTransparent="true" spacing="2.0">
+                                       <children>
+                                          <Label text="T9">
+                                             <font>
+                                                <Font name="System Bold" size="14.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </StackPane>
+                              <StackPane prefHeight="72.0" prefWidth="72.0">
+                                 <children>
+                                    <Rectangle arcHeight="12.0" arcWidth="12.0" fill="#DCE8D4" height="72.0" stroke="#5F7A57" strokeWidth="1.5" width="72.0" />
+                                    <VBox alignment="CENTER" mouseTransparent="true" spacing="2.0">
+                                       <children>
+                                          <Label text="T10">
+                                             <font>
+                                                <Font name="System Bold" size="14.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </StackPane>
+                              <StackPane prefHeight="72.0" prefWidth="72.0">
+                                 <children>
+                                    <Rectangle arcHeight="12.0" arcWidth="12.0" fill="#DCE8D4" height="72.0" stroke="#5F7A57" strokeWidth="1.5" width="72.0" />
+                                    <VBox alignment="CENTER" mouseTransparent="true" spacing="2.0">
+                                       <children>
+                                          <Label text="T11">
+                                             <font>
+                                                <Font name="System Bold" size="14.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </StackPane>
+                              <StackPane prefHeight="72.0" prefWidth="72.0">
+                                 <children>
+                                    <Rectangle arcHeight="12.0" arcWidth="12.0" fill="#DCE8D4" height="72.0" stroke="#5F7A57" strokeWidth="1.5" width="72.0" />
+                                    <VBox alignment="CENTER" mouseTransparent="true" spacing="2.0">
+                                       <children>
+                                          <Label text="T12">
+                                             <font>
+                                                <Font name="System Bold" size="14.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </StackPane>
+                              <StackPane prefHeight="72.0" prefWidth="72.0">
+                                 <children>
+                                    <Rectangle arcHeight="12.0" arcWidth="12.0" fill="#DCE8D4" height="72.0" stroke="#5F7A57" strokeWidth="1.5" width="72.0" />
+                                    <VBox alignment="CENTER" mouseTransparent="true" spacing="2.0">
+                                       <children>
+                                          <Label text="T13">
+                                             <font>
+                                                <Font name="System Bold" size="14.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </StackPane>
+                              <StackPane prefHeight="72.0" prefWidth="72.0">
+                                 <children>
+                                    <Rectangle arcHeight="12.0" arcWidth="12.0" fill="#DCE8D4" height="72.0" stroke="#5F7A57" strokeWidth="1.5" width="72.0" />
+                                    <VBox alignment="CENTER" mouseTransparent="true" spacing="2.0">
+                                       <children>
+                                          <Label text="T14">
+                                             <font>
+                                                <Font name="System Bold" size="14.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </StackPane>
+                              <StackPane prefHeight="72.0" prefWidth="72.0">
+                                 <children>
+                                    <Rectangle arcHeight="12.0" arcWidth="12.0" fill="#DCE8D4" height="72.0" stroke="#5F7A57" strokeWidth="1.5" width="72.0" />
+                                    <VBox alignment="CENTER" mouseTransparent="true" spacing="2.0">
+                                       <children>
+                                          <Label text="T15">
+                                             <font>
+                                                <Font name="System Bold" size="14.0" />
+                                             </font>
+                                          </Label>
+                                       </children>
+                                    </VBox>
+                                 </children>
+                              </StackPane>
+                           </children>
+                        </FlowPane>
+                     </content>
+                  </ScrollPane>
                </children>
             </VBox>
-      </items>
-    </SplitPane>
+          </items>
+        </SplitPane>
+          </content>
+        </Tab>
+        <Tab fx:id="newRestaurantTab" text="New Restaurant">
+          <content>
+            <VBox fx:id="newRestaurantSetupPanel" alignment="TOP_CENTER" spacing="16.0">
+              <padding>
+                <Insets bottom="24.0" left="40.0" right="40.0" top="24.0" />
+              </padding>
+              <children>
+                <Label text="Create a New Restaurant">
+                  <font>
+                    <Font name="System Bold" size="22.0" />
+                  </font>
+                </Label>
+                <Separator />
+                <VBox maxWidth="420.0" spacing="12.0">
+                  <children>
+                    <VBox spacing="4.0">
+                      <children>
+                        <Label text="Restaurant Name">
+                          <font>
+                            <Font name="System Bold" size="14.0" />
+                          </font>
+                        </Label>
+                        <TextField fx:id="newRestaurantNameField" promptText="e.g. Olive Garden" />
+                      </children>
+                    </VBox>
+                    <VBox spacing="4.0">
+                      <children>
+                        <Label text="Number of Tables">
+                          <font>
+                            <Font name="System Bold" size="14.0" />
+                          </font>
+                        </Label>
+                        <TextField fx:id="newRestaurantTableCountField" promptText="e.g. 10" />
+                      </children>
+                    </VBox>
+                    <VBox spacing="4.0">
+                      <children>
+                        <Label text="Seats Per Table">
+                          <font>
+                            <Font name="System Bold" size="14.0" />
+                          </font>
+                        </Label>
+                        <TextField fx:id="newRestaurantTableCapacityField" promptText="e.g. 6" />
+                      </children>
+                    </VBox>
+                    <Label fx:id="newRestaurantSetupErrorLabel" text="" textFill="RED" wrapText="true" />
+                    <HBox alignment="CENTER_RIGHT" spacing="10.0">
+                      <children>
+                        <Button fx:id="createNewRestaurantButton" mnemonicParsing="false" text="Create Restaurant" />
+                      </children>
+                    </HBox>
+                  </children>
+                </VBox>
+              </children>
+            </VBox>
+          </content>
+        </Tab>
+      </tabs>
+    </TabPane>
     <HBox id="HBox" alignment="CENTER_LEFT" spacing="5.0" VBox.vgrow="NEVER">
       <children>
         <Label fx:id="restaurantLoadStatusLabel" maxHeight="1.7976931348623157E308" maxWidth="-1.0" text="No Restaurant Loaded" HBox.hgrow="ALWAYS">
