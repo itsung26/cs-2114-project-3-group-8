@@ -1,5 +1,4 @@
 import java.io.Serializable;
-import java.rmi.server.Operation;
 import java.util.Arrays;
 
 import javax.naming.OperationNotSupportedException;
@@ -258,6 +257,37 @@ public class Restaurant implements Serializable{
             sorted[minIndex] = temp;
         }
         return sorted;
+    }
+
+    /**
+     * Returns whether this restaurant is equal to the given object.
+     * Two restaurants are equal when they have the same name, the same
+     * tables in the same order (including seated parties), and the same
+     * waitlist parties in front-to-rear order.
+     *
+     * @param obj the object to compare with this restaurant
+     * @return {@code true} if {@code obj} is a {@code Restaurant} with the same
+     *         name, tables, and waitlist; {@code false} otherwise
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null) {
+            return false;
+        }
+        if (getClass() != obj.getClass()) {
+            return false;
+        }
+        Restaurant other = (Restaurant) obj;
+        if (!Name.equals(other.Name)) {
+            return false;
+        }
+        if (!Arrays.equals(tables, other.tables)) {
+            return false;
+        }
+        return Arrays.equals(getWaitlistSnapshot(), other.getWaitlistSnapshot());
     }
 
 }

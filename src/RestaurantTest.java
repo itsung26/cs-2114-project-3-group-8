@@ -165,4 +165,65 @@ public class RestaurantTest {
         assertThrows(OperationNotSupportedException.class, () -> restaurant.seatNextParty());
         assertEquals(1, restaurant.getWaitlistSnapshot().length);
     }
+
+    /**
+     * Verifies that restaurants with the same name, tables, and waitlist are
+     * equal, including equality with the same instance and two empty
+     * restaurants created the same way.
+     */
+    @Test
+    void testEquals() {
+        Restaurant restaurant = new Restaurant("Test", 2);
+        restaurant.addPartyToWaitlist(new Party("Smith", 4));
+
+        Restaurant same = new Restaurant("Test", 2);
+        same.addPartyToWaitlist(new Party("Smith", 4));
+
+        Restaurant empty = new Restaurant("Empty", 3);
+        Restaurant alsoEmpty = new Restaurant("Empty", 3);
+
+        assertTrue(restaurant.equals(restaurant));
+        assertTrue(restaurant.equals(same));
+        assertTrue(empty.equals(alsoEmpty));
+    }
+
+    /**
+     * Verifies that restaurants that differ in name, table count, seated
+     * party, or waitlist are not equal, and that a restaurant is not equal
+     * to {@code null} or a non-{@link Restaurant} object.
+     */
+    @Test
+    void testDoesNotEquals() throws OperationNotSupportedException {
+        Restaurant restaurant = new Restaurant("Test", 2);
+        restaurant.addPartyToWaitlist(new Party("Smith", 4));
+        restaurant.addPartyToWaitlist(new Party("Jones", 2));
+        restaurant.seatNextParty();
+
+        Restaurant differentName = new Restaurant("Other", 2);
+        differentName.addPartyToWaitlist(new Party("Smith", 4));
+        differentName.addPartyToWaitlist(new Party("Jones", 2));
+        differentName.seatNextParty();
+
+        Restaurant differentTableCount = new Restaurant("Test", 3);
+        differentTableCount.addPartyToWaitlist(new Party("Smith", 4));
+        differentTableCount.addPartyToWaitlist(new Party("Jones", 2));
+        differentTableCount.seatNextParty();
+
+        Restaurant differentWaitlist = new Restaurant("Test", 2);
+        differentWaitlist.addPartyToWaitlist(new Party("Smith", 4));
+        differentWaitlist.addPartyToWaitlist(new Party("Lee", 2));
+        differentWaitlist.seatNextParty();
+
+        Restaurant vacant = new Restaurant("Test", 2);
+        vacant.addPartyToWaitlist(new Party("Smith", 4));
+        vacant.addPartyToWaitlist(new Party("Jones", 2));
+
+        assertFalse(restaurant.equals(differentName));
+        assertFalse(restaurant.equals(differentTableCount));
+        assertFalse(restaurant.equals(differentWaitlist));
+        assertFalse(restaurant.equals(vacant));
+        assertFalse(vacant.equals(restaurant));
+        assertFalse(restaurant.equals(null));
+        assertFalse(restaurant.equals("Test"));
+    }
 }
