@@ -16,12 +16,13 @@ import javafx.scene.control.TextField;
 /**
  * Presentation layer for the JavaFX GUI. Shows the FXML scene on the primary
  * stage, updates restaurant-detail labels, switches between Restaurant and
- * New Restaurant tabs, and registers File-menu / setup-form action handlers.
+ * New Restaurant tabs, and registers File-menu / setup-form action handlers
+ * for {@link GuiController}.
  */
 public class GuiView {
     /**
-     * The following ui element references follow the following convention:
-     * Variable names must be the same as their fx:id.
+     * Cached FXML controls. Field names match the corresponding {@code fx:id}
+     * values in the UI blueprint.
      */
     private final Node rootNode;
     private final Label restaurantNameLabel;
@@ -100,7 +101,8 @@ public class GuiView {
 
     //#region UI Updaters
     /**
-     * Sets the text of the restaurant load-status label.
+     * Sets the restaurant load-status label (for example the restaurant name
+     * or {@code "No Restaurant Loaded"}).
      *
      * @param status the status message to display; {@code null} is treated as
      *               an empty string
@@ -236,6 +238,14 @@ public class GuiView {
         newRestaurantSetupErrorLabel.setText(message);
     }
 
+    /**
+     * Selects the tab at {@code tabIndex} in the main tab pane. Index
+     * {@code 0} is the Restaurant tab; {@code 1} is the New Restaurant tab.
+     *
+     * @param tabIndex zero-based index of the tab to select
+     * @throws IndexOutOfBoundsException if {@code tabIndex} is negative or
+     *                                   not less than the number of tabs
+     */
     public void setActiveTab(int tabIndex) {
         if (tabIndex < 0 || tabIndex >= mainTabPane.getTabs().size()) {
             throw new IndexOutOfBoundsException(tabIndex);
@@ -244,58 +254,62 @@ public class GuiView {
         mainTabPane.getSelectionModel().select(tabIndex);
     }
 
-    //#region Event Add Observer Methods
+    //#region Event Handler Setters
     /**
-     * Registers the action handler for File → New Restaurant.
+     * Sets the action handler for File → New Restaurant, replacing any
+     * previous handler.
      *
      * @param eventHandler the handler to invoke when the menu item is chosen
      */
-    public void addnewRestaurantButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
+    public void setNewRestaurantButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
         newRestaurantButton.setOnAction(eventHandler);
     }
 
     /**
-     * Registers the action handler for File → Open Restaurant.
+     * Sets the action handler for File → Open Restaurant, replacing any
+     * previous handler.
      *
      * @param eventHandler the handler to invoke when the menu item is chosen
      */
-    public void addopenRestaurantButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
+    public void setOpenRestaurantButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
         openRestaurantButton.setOnAction(eventHandler);
     }
 
     /**
-     * Registers the action handler for File → Save.
+     * Sets the action handler for File → Save, replacing any previous handler.
      *
      * @param eventHandler the handler to invoke when the menu item is chosen
      */
-    public void addsaveButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
+    public void setSaveButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
         saveButton.setOnAction(eventHandler);
     }
 
     /**
-     * Registers the action handler for File → Save As.
+     * Sets the action handler for File → Save As, replacing any previous
+     * handler.
      *
      * @param eventHandler the handler to invoke when the menu item is chosen
      */
-    public void addsaveAsButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
+    public void setSaveAsButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
         saveAsButton.setOnAction(eventHandler);
     }
 
     /**
-     * Registers the action handler for File → Quit.
+     * Sets the action handler for File → Quit, replacing any previous handler.
      *
      * @param eventHandler the handler to invoke when the menu item is chosen
      */
-    public void addquitButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
+    public void setQuitButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
         quitButton.setOnAction(eventHandler);
     }
 
     /**
-     * Registers the action handler for Create Restaurant on the setup form.
+     * Sets the action handler for Create Restaurant on the setup form,
+     * replacing any previous handler.
      *
      * @param eventHandler the handler to invoke when the button is pressed
      */
-    public void addCreateNewRestaurantButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
+    public void setCreateNewRestaurantButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
         createNewRestaurantButton.setOnAction(eventHandler);
     }
     //#endregion

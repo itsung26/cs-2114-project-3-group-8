@@ -8,8 +8,8 @@ import java.io.FileNotFoundException;
 
 /**
  * JavaFX controller for the waitlist GUI. Holds the {@link Restaurant} model
- * and {@link GuiView}, and receives {@code @FXML} callbacks from the menu
- * defined in the UI blueprint.
+ * and {@link GuiView}, owns the primary {@link Stage} for file dialogs, and
+ * registers File-menu / New Restaurant form handlers on the view.
  */
 public class GuiController {
     private Restaurant model;
@@ -17,10 +17,13 @@ public class GuiController {
     private Stage window;
 
     /**
-     * Creates a controller wired to the given model and view.
+     * Creates a controller wired to the given model, view, and stage, then
+     * attaches File-menu and Create Restaurant action handlers.
      *
-     * @param model the restaurant state this controller operates on
+     * @param model the restaurant state this controller operates on; may be
+     *              {@code null} until a restaurant is created or opened
      * @param view the GUI presentation layer
+     * @param window the primary stage used as owner for open/save dialogs
      */
     public GuiController(Restaurant model, GuiView view, Stage window) {
         this.view = view;
@@ -28,18 +31,30 @@ public class GuiController {
         setModel(model);
 
         // Subscribe observers to observable events.
-        view.addnewRestaurantButtonEventHandler(e -> onNewRestaurantPressed(e));
-        view.addopenRestaurantButtonEventHandler(e -> onOpenRestaurantPressed(e));
-        view.addsaveButtonEventHandler(e -> onSavePressed(e));
-        view.addsaveAsButtonEventHandler(e -> onSaveAsPressed(e));
-        view.addquitButtonEventHandler(e -> onQuitPressed(e));
-        view.addCreateNewRestaurantButtonEventHandler(e -> onCreateNewRestaurantPressed(e));
+        view.setNewRestaurantButtonEventHandler(e -> onNewRestaurantPressed(e));
+        view.setOpenRestaurantButtonEventHandler(e -> onOpenRestaurantPressed(e));
+        view.setSaveButtonEventHandler(e -> onSavePressed(e));
+        view.setSaveAsButtonEventHandler(e -> onSaveAsPressed(e));
+        view.setQuitButtonEventHandler(e -> onQuitPressed(e));
+        view.setCreateNewRestaurantButtonEventHandler(e -> onCreateNewRestaurantPressed(e));
     }
 
+    /**
+     * Returns the restaurant currently managed by this controller.
+     *
+     * @return the active {@link Restaurant}, or {@code null} if none is loaded
+     */
     public Restaurant getModel() {
         return model;
     }
 
+    /**
+     * Replaces the active restaurant and refreshes the Restaurant-tab labels
+     * from its state. When {@code model} is {@code null}, clears those labels
+     * and shows a "No Restaurant Loaded" status.
+     *
+     * @param model the restaurant to display; {@code null} clears the UI
+     */
     public void setModel(Restaurant model) {
         this.model = model;
 
@@ -59,10 +74,9 @@ public class GuiController {
     }
 
     /**
-     * Handles File -> New Restaurant from the FXML menu.
-     * Selects the New Restaurant tab.
-     * This handler handles when the MenuItem button is clicked, not the
-     * button in the "New Restaurant" tab (see {@link #onCreateNewRestaurantPressed}).
+     * Handles File → New Restaurant. Selects the New Restaurant tab.
+     * Distinct from {@link #onCreateNewRestaurantPressed}, which submits the
+     * setup form on that tab.
      *
      * @param event the menu action event
      */
@@ -71,8 +85,10 @@ public class GuiController {
     }
 
     /**
-     * Handles Create Restaurant on the New Restaurant tab.
-     * Validates inputs, builds a {@link Restaurant}, then selects the Restaurant tab.
+     * Handles Create Restaurant on the New Restaurant tab. Validates name,
+     * table count, and seats-per-table; on failure sets the setup error label
+     * and returns. On success, clears the form, installs a new
+     * {@link Restaurant} via {@link #setModel}, and selects the Restaurant tab.
      *
      * @param event the button action event
      */
@@ -117,10 +133,14 @@ public class GuiController {
         view.setNewRestaurantSetupErrorText(null);
 
         setModel(new Restaurant(name, tableCount, tableCapacity));
+        view.setActiveTab(0);
     }
 
     /**
-     * Handles File -> Open Restaurant from the FXML menu.
+     * Handles File → Open Restaurant. Shows a {@link FileChooser} for
+     * {@code .RESTAURANT} files under {@code savedata/restaurants}. On a
+     * successful choice, loads the model with {@link RestaurantParser} and
+     * calls {@link #setModel}. Cancel leaves the current model unchanged.
      *
      * @param event the menu action event
      */
@@ -147,7 +167,9 @@ public class GuiController {
     }
 
     /**
-     * Handles File -> Save from the FXML menu.
+     * Handles File → Save. Writes the current model to the default
+     * {@link RestaurantParser} path under {@code savedata/restaurants}. Does
+     * nothing when no restaurant is loaded.
      *
      * @param event the menu action event
      */
@@ -160,7 +182,10 @@ public class GuiController {
     }
 
     /**
-     * Handles File -> Save As from the FXML menu.
+     * Handles File → Save As. Shows a {@link FileChooser} seeded with the
+     * restaurant name and writes to the chosen path via
+     * {@link RestaurantParser}. Does nothing when no restaurant is loaded or
+     * the dialog is cancelled.
      *
      * @param event the menu action event
      */
@@ -183,8 +208,8 @@ public class GuiController {
     }
 
     /**
-     * Handles File -> Quit from the FXML menu.
-     * Requests a JavaFX application shutdown via {@link Platform#exit()}.
+     * Handles File → Quit. Requests a JavaFX application shutdown via
+     * {@link Platform#exit()}.
      *
      * @param event the menu action event
      */
