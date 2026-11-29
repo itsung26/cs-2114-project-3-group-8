@@ -23,9 +23,9 @@ public class GuiController {
      * @param view the GUI presentation layer
      */
     public GuiController(Restaurant model, GuiView view, Stage window) {
-        this.model = model;
         this.view = view;
         this.window = window;
+        setModel(model);
 
         view.addnewRestaurantButtonEventHandler(e -> onNewRestaurantPressed(e));
         view.addopenRestaurantButtonEventHandler(e -> onOpenRestaurantPressed(e));
@@ -46,7 +46,7 @@ public class GuiController {
             view.setTableCountText(0);
         } else {
             view.setRestaurantNameText(model.getName());
-            view.setTableCountText(model.gettab);
+            view.setTableCountText(model.getTables().length);
         }
     }
 

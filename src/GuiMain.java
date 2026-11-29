@@ -19,9 +19,9 @@ import javafx.stage.Stage;
 public class GuiMain extends Application {
     private static final String GUI_BLUEPRINT_PATH = "assets/ui-blueprint/ui-blueprint.fxml";
 
-    private GuiView view;
-    private Restaurant model;
-    private GuiController controller;
+    // private GuiView view;
+    // private Restaurant model;
+    // private GuiController controller;
 
     /**
      * Launches the JavaFX application.
@@ -41,7 +41,7 @@ public class GuiMain extends Application {
      */
     @Override
     public void start(Stage primaryStage) {
-        model = new Restaurant("Test Restaurant", 10);
+        Restaurant initialModel = new Restaurant("Test Restaurant", 10);
         Parent loadedRootNode;
         try {
             loadedRootNode = loadGui();
@@ -50,8 +50,8 @@ public class GuiMain extends Application {
             Platform.exit();
             return;
         }
-        view = new GuiView(primaryStage, loadedRootNode);
-        controller = new GuiController(model, view, primaryStage);
+        GuiView view = new GuiView(primaryStage, loadedRootNode);
+        GuiController controller = new GuiController(initialModel, view, primaryStage);
     }
 
     /**
