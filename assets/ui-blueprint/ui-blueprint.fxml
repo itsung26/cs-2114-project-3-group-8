@@ -458,9 +458,9 @@
         </Tab>
       </tabs>
     </TabPane>
-    <HBox id="HBox" alignment="CENTER_LEFT" spacing="5.0" VBox.vgrow="NEVER">
+    <HBox id="HBox" alignment="CENTER" spacing="5.0" VBox.vgrow="NEVER">
       <children>
-        <Label fx:id="restaurantLoadStatusLabel" maxHeight="1.7976931348623157E308" maxWidth="-1.0" text="No Restaurant Loaded" HBox.hgrow="ALWAYS">
+        <Label fx:id="restaurantLoadStatusLabel" maxHeight="1.7976931348623157E308" maxWidth="-1.0" text="No Restaurant Loaded" HBox.hgrow="NEVER">
           <font>
             <Font size="11.0" fx:id="x3" />
           </font>
@@ -468,7 +468,13 @@
             <Color red="0.625" green="0.625" blue="0.625" fx:id="x4" />
           </textFill>
         </Label>
-        <Pane prefHeight="-1.0" prefWidth="-1.0" HBox.hgrow="ALWAYS" />
+        <Pane HBox.hgrow="ALWAYS" />
+            <Label fx:id="fileLoadErrorLabel" alignment="CENTER" maxWidth="-1.0" text="ERROR LOADING FILE &quot;NULL&quot;" textAlignment="CENTER" textFill="RED">
+               <font>
+                  <Font size="11.0" fx:id="x31" />
+               </font>
+            </Label>
+            <Pane HBox.hgrow="ALWAYS" />
         <Label font="$x3" maxWidth="-1.0" text="1.0.0" textFill="$x4" HBox.hgrow="NEVER" />
       </children>
       <padding>

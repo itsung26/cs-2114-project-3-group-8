@@ -5,6 +5,7 @@ import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 
 /**
  * JavaFX controller for the waitlist GUI. Holds the {@link Restaurant} model
@@ -157,7 +158,7 @@ public class GuiController {
 
             try {
                 newModel = RestaurantParser.readModel(file.getAbsolutePath());
-            } catch (FileNotFoundException e) {
+            } catch (Exception e) {
                 e.printStackTrace();
                 return;
             }
@@ -178,7 +179,11 @@ public class GuiController {
             return;
         }
 
-        RestaurantParser.writeModel(model);
+        try {
+            RestaurantParser.writeModel(model);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     /**
@@ -203,7 +208,11 @@ public class GuiController {
         File fileToSave = chooser.showSaveDialog(window);
 
         if (fileToSave != null) {
-            RestaurantParser.writeModel(model, fileToSave.getAbsolutePath());
+            try {
+                RestaurantParser.writeModel(model, fileToSave.getAbsolutePath());
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         }
     }
 
