@@ -21,6 +21,7 @@ public class Restaurant implements Serializable{
      *
      * @param name the restaurant name, or {@code null} to use an empty string
      * @param tableCount the number of tables to create; must be greater than 0
+     * @throws IllegalArgumentException if {@code tableCount} is not greater than 0
      */
     public Restaurant(String name, int tableCount) {
         this(name, tableCount, Table.DEFAULT_CAPACITY);
@@ -34,6 +35,8 @@ public class Restaurant implements Serializable{
      * @param name the restaurant name, or {@code null} to use an empty string
      * @param tableCount the number of tables to create; must be greater than 0
      * @param tableCapacity seats per table; must be greater than 0
+     * @throws IllegalArgumentException if {@code tableCount} or
+     *         {@code tableCapacity} is not greater than 0
      */
     public Restaurant(String name, int tableCount, int tableCapacity) {
         if (tableCount <= 0) {
@@ -58,9 +61,37 @@ public class Restaurant implements Serializable{
     }
 
     /**
-     * Returns a copy of the tables in this restaurant.
+     * Clears the seated party from the table with the given number, leaving
+     * the table vacant. Table numbers start at 1.
      *
-     * @return the a copy of the tables array owned by this restaurant
+     * @param tableNumber the 1-based table number to clear
+     * @throws IndexOutOfBoundsException if {@code tableNumber} is less than 1
+     *         or greater than the number of tables
+     */
+    public void clearTable(int tableNumber) {
+        if (tableNumber < 1 || tableNumber > tables.length) {
+            throw new IndexOutOfBoundsException(tableNumber);
+        }
+
+        tables[tableNumber - 1].setSeatedParty(null);
+    }
+
+    /**
+     * Clears the seated party from every table, leaving all tables vacant.
+     * The waitlist is unchanged.
+     */
+    public void clearAllTables() {
+        for (Table table : tables) {
+            table.setSeatedParty(null);
+        }
+    }
+
+    /**
+     * Returns a shallow copy of the tables array owned by this restaurant.
+     * Mutating the returned array does not change which tables this restaurant
+     * holds; mutating the {@link Table} elements themselves does.
+     *
+     * @return a new array containing the same table references, in table-number order
      */
     public Table[] getTablesSnapshot() {
         Table[] copiedTables = new Table[tables.length];

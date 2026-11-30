@@ -34,10 +34,64 @@ public class RestaurantTest {
     }
 
     /**
+     * Verifies that {@link Restaurant#clearTable(int)} vacates the given 1-based
+     * table without affecting other tables or the waitlist, and throws
+     * {@link IndexOutOfBoundsException} for invalid table numbers.
+     */
+    @Test
+    void testClearTable() throws OperationNotSupportedException {
+        Restaurant restaurant = new Restaurant("Test", 2);
+        Party first = new Party("Smith", 4);
+        Party second = new Party("Jones", 2);
+        Party waiting = new Party("Lee", 3);
+        restaurant.addPartyToWaitlist(first);
+        restaurant.addPartyToWaitlist(second);
+        restaurant.addPartyToWaitlist(waiting);
+        restaurant.seatNextParty();
+        restaurant.seatNextParty();
+
+        restaurant.clearTable(1);
+
+        assertFalse(restaurant.getTablesSnapshot()[0].isOccupied());
+        assertTrue(restaurant.getTablesSnapshot()[1].isOccupied());
+        assertEquals(second, restaurant.getTablesSnapshot()[1].getSeatedParty());
+        assertEquals(2, restaurant.getGuestCount());
+        assertEquals(1, restaurant.getWaitlistSnapshot().length);
+        assertEquals(waiting, restaurant.getWaitlistSnapshot()[0]);
+
+        assertThrows(IndexOutOfBoundsException.class, () -> restaurant.clearTable(0));
+        assertThrows(IndexOutOfBoundsException.class, () -> restaurant.clearTable(3));
+    }
+
+    /**
+     * Verifies that {@link Restaurant#clearAllTables()} vacates every table and
+     * leaves the waitlist unchanged.
+     */
+    @Test
+    void testClearAllTables() throws OperationNotSupportedException {
+        Restaurant restaurant = new Restaurant("Test", 2);
+        Party waiting = new Party("Lee", 3);
+        restaurant.addPartyToWaitlist(new Party("Smith", 4));
+        restaurant.addPartyToWaitlist(new Party("Jones", 2));
+        restaurant.addPartyToWaitlist(waiting);
+        restaurant.seatNextParty();
+        restaurant.seatNextParty();
+
+        restaurant.clearAllTables();
+
+        for (Table table : restaurant.getTablesSnapshot()) {
+            assertFalse(table.isOccupied());
+        }
+        assertEquals(0, restaurant.getGuestCount());
+        assertEquals(1, restaurant.getWaitlistSnapshot().length);
+        assertEquals(waiting, restaurant.getWaitlistSnapshot()[0]);
+    }
+
+    /**
      * Verifies that {@link Restaurant#getTablesSnapshot()} returns the requested number of
      * vacant tables numbered starting at 1, each with
      * {@link Table#DEFAULT_CAPACITY}, and that mutating the returned array does
-     * not change the restaurant's tables.
+     * not change which tables the restaurant holds.
      */
     @Test
     void testGetTablesSnapshot() {
