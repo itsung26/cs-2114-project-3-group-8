@@ -158,8 +158,10 @@ public class GuiController {
 
             try {
                 newModel = RestaurantParser.readModel(file.getAbsolutePath());
+                view.setFileLoadErrorText(""); // blank error text on successful load.
             } catch (Exception e) {
                 e.printStackTrace();
+                view.setFileLoadErrorText("ERROR: Failed to load " + file.toString());
                 return;
             }
 

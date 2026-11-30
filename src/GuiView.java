@@ -30,6 +30,7 @@ public class GuiView {
     private final Label seatedGuestCountLabel;
     private final Label currentWaitlistSizeLabel;
     private final Label restaurantLoadStatusLabel;
+    private final Label fileLoadErrorLabel;
     private final MenuItem newRestaurantButton;
     private final MenuItem openRestaurantButton;
     private final MenuItem saveButton;
@@ -76,6 +77,7 @@ public class GuiView {
         seatedGuestCountLabel = (Label)findNodeById(rootNode, "seatedGuestCountLabel");
         currentWaitlistSizeLabel = (Label)findNodeById(rootNode, "currentWaitlistSizeLabel");
         restaurantLoadStatusLabel = (Label)findNodeById(rootNode, "restaurantLoadStatusLabel");
+        fileLoadErrorLabel = (Label)findNodeById(rootNode, "fileLoadErrorLabel");
 
         // Initialize buttons.
         newRestaurantButton = findMenuItemById("newRestaurantButton");
@@ -100,17 +102,24 @@ public class GuiView {
     }
 
     //#region UI Updaters
+    // ===========================================================================================
+    public void setFileLoadErrorText(String text) {
+        text = (text == null ? "" : text);
+
+        fileLoadErrorLabel.setText(text);
+    }
+
     /**
      * Sets the restaurant load-status label (for example the restaurant name
      * or {@code "No Restaurant Loaded"}).
      *
-     * @param status the status message to display; {@code null} is treated as
+     * @param text the status message to display; {@code null} is treated as
      *               an empty string
      */
-    public void setRestaurantLoadStatusText(String status) {
-        status = (status == null ? "" : status);
+    public void setRestaurantLoadStatusText(String text) {
+        text = (text == null ? "" : text);
 
-        restaurantLoadStatusLabel.setText(status);
+        restaurantLoadStatusLabel.setText(text);
     }
 
     /**
@@ -119,11 +128,11 @@ public class GuiView {
      * @param restaurantName the name to display; {@code null} is treated as
      *                       an empty string
      */
-    public void setRestaurantNameText(String restaurantName) {
-        // restaurantName becomes "" if null.
-        restaurantName = (restaurantName == null ? "" : restaurantName);
+    public void setRestaurantNameText(String text) {
+        // text becomes "" if null.
+        text = (text == null ? "" : text);
         
-        restaurantNameLabel.setText(restaurantName);
+        restaurantNameLabel.setText(text);
     }
 
     /**
@@ -163,6 +172,7 @@ public class GuiView {
     }
 
     //#endregion
+    // ==================================================================================
 
     /**
      * Returns the restaurant name typed into the setup form.
