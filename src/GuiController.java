@@ -7,6 +7,8 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 
+import javax.naming.OperationNotSupportedException;
+
 /**
  * JavaFX controller for the waitlist GUI. Holds the {@link Restaurant} model
  * and {@link GuiView}, owns the primary {@link Stage} for file dialogs, and
@@ -38,6 +40,9 @@ public class GuiController {
         view.setSaveAsButtonEventHandler(e -> onSaveAsPressed(e));
         view.setQuitButtonEventHandler(e -> onQuitPressed(e));
         view.setCreateNewRestaurantButtonEventHandler(e -> onCreateNewRestaurantPressed(e));
+        view.setAddPartyToWaitlistButtonEventHandler(e -> onAddPartyToWaitlistButtonPressed(e));
+        view.setSeatNextPartyButtonEventHandler(e -> onSeatNextPartyButtonPressed(e));
+        view.setClearAllTablesButtonEventHandler(e -> onClearAllTablesButtonPressed(e));
     }
 
     /**
@@ -60,12 +65,28 @@ public class GuiController {
         this.model = model;
 
         if (model == null) {
+            // Clear the gui queue display.
+            view.clearWaitlistDisplayVBox();
+            // Disable all buttons that run model logic.
+            view.setClearAllTablesButtonDisabled(true);
+            view.setAddPartyToWaitlistButtonDisabled(true);
+            view.setSeatNextPartyButtonDisabled(true);
+            // Update user-facing readouts.
             view.setRestaurantLoadStatusText("No Restaurant Loaded");
             view.setRestaurantNameText(null);
             view.setTableCountText(0);
             view.setSeatedGuestCountText(0, 0);
             view.setCurrentWaitlistSizeText(0);
         } else {
+            // Build the waitlist queue GUI display from the newly set model.
+            for (Party party : model.getWaitlistSnapshot()) {
+                view.addPartyToWaitlistDisplayVBox(party.getName(), party.getSize());
+            }
+            // re-enable buttons that run model logic
+            view.setAddPartyToWaitlistButtonDisabled(false);
+            view.setSeatNextPartyButtonDisabled(false);
+            view.setClearAllTablesButtonDisabled(false);
+            // Update user-facing readouts.
             view.setRestaurantLoadStatusText(model.getName());
             view.setRestaurantNameText(model.getName());
             view.setTableCountText(model.getTables().length);
@@ -94,9 +115,9 @@ public class GuiController {
      * @param event the button action event
      */
     private void onCreateNewRestaurantPressed(ActionEvent event) {
-        String name = view.getNewRestaurantNameInput();
-        String tableCountText = view.getNewRestaurantTableCountInput();
-        String tableCapacityText = view.getNewRestaurantTableCapacityInput();
+        String name = view.getNewRestaurantNameText();
+        String tableCountText = view.getNewRestaurantTableCountText();
+        String tableCapacityText = view.getNewRestaurantTableCapacityText();
 
         if (name.isEmpty()) {
             view.setNewRestaurantSetupErrorText("Restaurant name is required.");
@@ -128,9 +149,9 @@ public class GuiController {
         }
 
         // Clear the text fields.
-        view.setNewRestaurantNameInput(null);
-        view.setNewRestaurantTableCountInput(null);
-        view.setNewRestaurantTableCapacityInput(null);
+        view.setNewRestaurantNameText(null);
+        view.setNewRestaurantTableCountText(null);
+        view.setNewRestaurantTableCapacityText(null);
         view.setNewRestaurantSetupErrorText(null);
 
         setModel(new Restaurant(name, tableCount, tableCapacity));
@@ -226,5 +247,39 @@ public class GuiController {
      */
     private void onQuitPressed(ActionEvent event) {
         Platform.exit();
+    }
+
+    private void onAddPartyToWaitlistButtonPressed(ActionEvent event) {
+        String newPartyName = view.getAddPartyNameFieldText();
+        int newPartySize = Integer.parseInt(view.getAddPartySizeFieldText());
+
+        if (newPartyName.isBlank()) {
+            view.setWaitlistActionErrorText("Enter a valid party name.");
+            return;
+        }
+
+        if (newPartySize < 1) {
+            view.setWaitlistActionErrorText("Party size must be at least 1");
+            return;
+        }
+
+        Party newParty = new Party(newPartyName, newPartySize);
+        model.addPartyToWaitlist(newParty);
+
+        view.addPartyToWaitlistDisplayVBox(newParty.getName(), newParty.getSize());
+    }
+
+    private void onSeatNextPartyButtonPressed(ActionEvent event) {
+        try {
+            model.seatNextParty();
+        } catch (OperationNotSupportedException e) {
+            view.setWaitlistActionErrorText(e.getMessage());
+            return;
+        }
+        view.removePartyFromWaitlistDisplayVBox();
+    }
+
+    private void onClearAllTablesButtonPressed(ActionEvent event) {
+        System.out.println(event);
     }
 }

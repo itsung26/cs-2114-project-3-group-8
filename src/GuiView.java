@@ -12,6 +12,13 @@ import javafx.scene.control.MenuItem;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TextField;
+import javafx.geometry.Pos;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.Font;
+import javafx.scene.text.FontWeight;
 
 /**
  * Presentation layer for the JavaFX GUI. Shows the FXML scene on the primary
@@ -36,14 +43,22 @@ public class GuiView {
     private final MenuItem saveButton;
     private final MenuItem saveAsButton;
     private final MenuItem quitButton;
+    private final Button clearAllTablesButton;
     private final TabPane mainTabPane;
-    private final Tab restaurantTab;
+    private final Tab restaurantTab; // Unused as of now.
     private final Tab newRestaurantTab;
+    private final Tab waitlistTab;
     private final TextField newRestaurantNameField;
     private final TextField newRestaurantTableCountField;
     private final TextField newRestaurantTableCapacityField;
     private final Label newRestaurantSetupErrorLabel;
     private final Button createNewRestaurantButton;
+    private final VBox waitlistDisplayVBox;
+    private final TextField addPartyNameField;
+    private final TextField addPartySizeField;
+    private final Button addPartyToWaitlistButton;
+    private final Button seatNextPartyButton;
+    private final Label waitlistActionErrorLabel;
 
     /**
      * Attaches {@code root} to {@code stage}, shows the window, and caches
@@ -79,7 +94,7 @@ public class GuiView {
         restaurantLoadStatusLabel = (Label)findNodeById(rootNode, "restaurantLoadStatusLabel");
         fileLoadErrorLabel = (Label)findNodeById(rootNode, "fileLoadErrorLabel");
 
-        // Initialize buttons.
+        // Initialize MenuItem buttons.
         newRestaurantButton = findMenuItemById("newRestaurantButton");
         openRestaurantButton = findMenuItemById("openRestaurantButton");
         saveButton = findMenuItemById("saveButton");
@@ -90,19 +105,134 @@ public class GuiView {
         mainTabPane = (TabPane)findNodeById(rootNode, "mainTabPane");
         restaurantTab = findTabById("restaurantTab");
         newRestaurantTab = findTabById("newRestaurantTab");
+        waitlistTab = findTabById("waitlistTab");
+
+        Node restaurantTabRoot = restaurantTab.getContent();
+        clearAllTablesButton = (Button)findNodeById(restaurantTabRoot, "clearAllTablesButton");
 
         // Inactive tab content may not be reachable via root lookup, so search
         // within the New Restaurant tab's own content node.
-        Node setupRoot = newRestaurantTab.getContent();
-        newRestaurantNameField = (TextField)findNodeById(setupRoot, "newRestaurantNameField");
-        newRestaurantTableCountField = (TextField)findNodeById(setupRoot, "newRestaurantTableCountField");
-        newRestaurantTableCapacityField = (TextField)findNodeById(setupRoot, "newRestaurantTableCapacityField");
-        newRestaurantSetupErrorLabel = (Label)findNodeById(setupRoot, "newRestaurantSetupErrorLabel");
-        createNewRestaurantButton = (Button)findNodeById(setupRoot, "createNewRestaurantButton");
+        Node newRestaurantTabRoot = newRestaurantTab.getContent();
+        newRestaurantNameField = (TextField)findNodeById(newRestaurantTabRoot, "newRestaurantNameField");
+        newRestaurantTableCountField = (TextField)findNodeById(newRestaurantTabRoot, "newRestaurantTableCountField");
+        newRestaurantTableCapacityField = (TextField)findNodeById(newRestaurantTabRoot, "newRestaurantTableCapacityField");
+        newRestaurantSetupErrorLabel = (Label)findNodeById(newRestaurantTabRoot, "newRestaurantSetupErrorLabel");
+        createNewRestaurantButton = (Button)findNodeById(newRestaurantTabRoot, "createNewRestaurantButton");
+
+        Node waitlistTabRoot = waitlistTab.getContent();
+        waitlistDisplayVBox = (VBox)findNodeById(waitlistTabRoot, "waitlistDisplayVBox");
+        addPartyNameField = (TextField)findNodeById(waitlistTabRoot, "addPartyNameField");
+        addPartySizeField = (TextField)findNodeById(waitlistTabRoot, "addPartySizeField");
+        addPartyToWaitlistButton = (Button)findNodeById(waitlistTabRoot, "addPartyToWaitlistButton");
+        seatNextPartyButton = (Button)findNodeById(waitlistTabRoot, "seatNextPartyButton");
+        waitlistActionErrorLabel = (Label)findNodeById(waitlistTabRoot, "waitlistActionErrorLabel");
     }
 
     //#region UI Updaters
     // ===========================================================================================
+    public void setAddPartyToWaitlistButtonDisabled(boolean disabled) {
+        addPartyToWaitlistButton.setDisable(disabled);
+    }
+
+    public void setSeatNextPartyButtonDisabled(boolean disabled) {
+        seatNextPartyButton.setDisable(disabled);
+    }
+
+    public void setClearAllTablesButtonDisabled(boolean disabled) {
+        clearAllTablesButton.setDisable(disabled);
+    }
+
+    public void addPartyToWaitlistDisplayVBox(String partyName, int partySize, int insertionIndex) {
+        partyName = (partyName == null ? "" : partyName);
+
+        int childCount = waitlistDisplayVBox.getChildren().size();
+        if (insertionIndex < 0 || insertionIndex > childCount) {
+            throw new IndexOutOfBoundsException(insertionIndex);
+        }
+
+        Font bold14 = Font.font("System", FontWeight.BOLD, 14.0);
+
+        HBox newPartyDisplayHBox = new HBox();
+        newPartyDisplayHBox.setAlignment(Pos.CENTER_LEFT);
+        newPartyDisplayHBox.setSpacing(10.0);
+
+        Label indexLabel = new Label((insertionIndex + 1) + ".");
+        indexLabel.setMinWidth(28.0);
+        indexLabel.setFont(bold14);
+
+        Label nameLabel = new Label(partyName);
+        nameLabel.setFont(bold14);
+
+        Region blankSpaceDivider = new Region();
+        HBox.setHgrow(blankSpaceDivider, Priority.ALWAYS);
+
+        String sizeText = partySize + (partySize == 1 ? " person" : " people");
+        Label sizeLabel = new Label(sizeText);
+
+        newPartyDisplayHBox.getChildren().addAll(indexLabel, nameLabel, blankSpaceDivider, sizeLabel);
+
+        waitlistDisplayVBox.getChildren().add(insertionIndex, newPartyDisplayHBox);
+
+        // Renumber every row from the insertion point onward.
+        for (int i = insertionIndex + 1; i < waitlistDisplayVBox.getChildren().size(); i++) {
+            HBox row = (HBox)waitlistDisplayVBox.getChildren().get(i);
+            Label rowIndexLabel = (Label)row.getChildren().get(0);
+            rowIndexLabel.setText((i + 1) + ".");
+        }
+    }
+
+    // Adds child at index 0.
+    public void addPartyToWaitlistDisplayVBox(String partyName, int partySize) {
+        addPartyToWaitlistDisplayVBox(partyName, partySize, 0);
+    }
+
+    public void removePartyFromWaitlistDisplayVBox(int childIndex) {
+        if (childIndex < 0 || childIndex >= waitlistDisplayVBox.getChildrenUnmodifiable().size()) {
+            throw new IndexOutOfBoundsException(childIndex);
+        }
+
+        waitlistDisplayVBox.getChildren().remove(childIndex);
+
+        // Renumber every row from the removal point onward.
+        for (int i = childIndex; i < waitlistDisplayVBox.getChildren().size(); i++) {
+            HBox row = (HBox)waitlistDisplayVBox.getChildren().get(i);
+            Label rowIndexLabel = (Label)row.getChildren().get(0);
+            rowIndexLabel.setText((i + 1) + ".");
+        }
+    }
+
+    // Removes child at index 0, shifting all children in front backwards by 1.
+    // Does nothing if there are no children.
+    public void removePartyFromWaitlistDisplayVBox() {
+        if (waitlistDisplayVBox.getChildrenUnmodifiable().isEmpty()) {
+            return;
+        }
+
+        removePartyFromWaitlistDisplayVBox(0);
+    }
+
+    public void clearWaitlistDisplayVBox() {
+        waitlistDisplayVBox.getChildren().clear();
+    }
+
+    public void setAddPartySizeFieldText(String text) {
+        text = (text == null ? "" : text);
+
+        addPartySizeField.setText(text);
+    }
+
+    public void setAddPartyNameFieldText(String text) {
+        text = (text == null ? "" : text);
+
+        addPartyNameField.setText(text);
+    }
+
+    public void setWaitlistActionErrorText(String text) {
+        text = (text == null ? "" : text);
+
+        waitlistActionErrorLabel.setText(text);
+    }
+
     public void setFileLoadErrorText(String text) {
         text = (text == null ? "" : text);
 
@@ -171,47 +301,13 @@ public class GuiView {
         currentWaitlistSizeLabel.setText(textToDisplay);
     }
 
-    //#endregion
-    // ==================================================================================
-
-    /**
-     * Returns the restaurant name typed into the setup form.
-     *
-     * @return the trimmed name field text; never {@code null}
-     */
-    public String getNewRestaurantNameInput() {
-        String text = newRestaurantNameField.getText();
-        return text == null ? "" : text.trim();
-    }
-
-    /**
-     * Returns the raw table-count text from the setup form.
-     *
-     * @return the trimmed table-count field text; never {@code null}
-     */
-    public String getNewRestaurantTableCountInput() {
-        String text = newRestaurantTableCountField.getText();
-        return text == null ? "" : text.trim();
-    }
-
-    /**
-     * Returns the raw seats-per-table text from the setup form.
-     *
-     * @return the trimmed capacity field text; never {@code null}
-     */
-    public String getNewRestaurantTableCapacityInput() {
-        String text = newRestaurantTableCapacityField.getText();
-        return text == null ? "" : text.trim();
-    }
-
     /**
      * Sets the restaurant name field on the New Restaurant form.
      *
      * @param name the name to display; {@code null} is treated as an empty string
      */
-    public void setNewRestaurantNameInput(String name) {
+    public void setNewRestaurantNameText(String name) {
         name = (name == null ? "" : name);
-
         newRestaurantNameField.setText(name);
     }
 
@@ -220,9 +316,8 @@ public class GuiView {
      *
      * @param tableCount the value to display; {@code null} is treated as an empty string
      */
-    public void setNewRestaurantTableCountInput(String tableCount) {
+    public void setNewRestaurantTableCountText(String tableCount) {
         tableCount = (tableCount == null ? "" : tableCount);
-
         newRestaurantTableCountField.setText(tableCount);
     }
 
@@ -231,9 +326,8 @@ public class GuiView {
      *
      * @param tableCapacity the value to display; {@code null} is treated as an empty string
      */
-    public void setNewRestaurantTableCapacityInput(String tableCapacity) {
+    public void setNewRestaurantTableCapacityText(String tableCapacity) {
         tableCapacity = (tableCapacity == null ? "" : tableCapacity);
-
         newRestaurantTableCapacityField.setText(tableCapacity);
     }
 
@@ -244,10 +338,57 @@ public class GuiView {
      */
     public void setNewRestaurantSetupErrorText(String message) {
         message = (message == null ? "" : message);
-
         newRestaurantSetupErrorLabel.setText(message);
     }
+    //#endregion
+    // ===========================================================================================
 
+    //#region UI Getters
+    // ===========================================================================================
+    public String getAddPartySizeFieldText() {
+        String text = addPartySizeField.getText();
+        return text == null ? "" : text.trim();
+    }
+
+    public String getAddPartyNameFieldText() {
+        String text = addPartyNameField.getText();
+        return text == null ? "" : text.trim();
+    }
+
+    /**
+     * Returns the restaurant name typed into the setup form.
+     *
+     * @return the trimmed name field text; never {@code null}
+     */
+    public String getNewRestaurantNameText() {
+        String text = newRestaurantNameField.getText();
+        return text == null ? "" : text.trim();
+    }
+
+    /**
+     * Returns the raw table-count text from the setup form.
+     *
+     * @return the trimmed table-count field text; never {@code null}
+     */
+    public String getNewRestaurantTableCountText() {
+        String text = newRestaurantTableCountField.getText();
+        return text == null ? "" : text.trim();
+    }
+
+    /**
+     * Returns the raw seats-per-table text from the setup form.
+     *
+     * @return the trimmed capacity field text; never {@code null}
+     */
+    public String getNewRestaurantTableCapacityText() {
+        String text = newRestaurantTableCapacityField.getText();
+        return text == null ? "" : text.trim();
+    }
+    //#endregion
+    // ===========================================================================================
+
+    //#region Tab Navigation
+    // ===========================================================================================
     /**
      * Selects the tab at {@code tabIndex} in the main tab pane. Index
      * {@code 0} is the Restaurant tab; {@code 1} is the New Restaurant tab.
@@ -263,8 +404,23 @@ public class GuiView {
 
         mainTabPane.getSelectionModel().select(tabIndex);
     }
+    //#endregion
+    // ===========================================================================================
 
     //#region Event Handler Setters
+    // ===========================================================================================
+    public void setSeatNextPartyButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
+        seatNextPartyButton.setOnAction(eventHandler);
+    }
+
+    public void setAddPartyToWaitlistButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
+        addPartyToWaitlistButton.setOnAction(eventHandler);
+    }
+
+    public void setClearAllTablesButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
+        clearAllTablesButton.setOnAction(eventHandler);
+    }
+
     /**
      * Sets the action handler for File → New Restaurant, replacing any
      * previous handler.
@@ -323,8 +479,10 @@ public class GuiView {
         createNewRestaurantButton.setOnAction(eventHandler);
     }
     //#endregion
+    // ===========================================================================================
 
-    //#region UI Searchers
+    //#region Tree Searchers
+    // ===========================================================================================
     /**
      * Looks up a descendant of {@code start} by its {@code fx:id}.
      *
@@ -395,4 +553,5 @@ public class GuiView {
         return null;
     }
     //#endregion
+    // ===========================================================================================
 }

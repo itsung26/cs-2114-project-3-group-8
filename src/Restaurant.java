@@ -162,8 +162,7 @@ public class Restaurant implements Serializable{
         }
 
         if (!seated) {
-            throw new OperationNotSupportedException(
-                    "Cannot seat next party: no available table can fit the party.");
+            throw new OperationNotSupportedException("Cannot seat next party: no available table can fit the party.");
         }
     }
 
