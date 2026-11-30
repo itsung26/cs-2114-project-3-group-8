@@ -62,7 +62,7 @@ public class Restaurant implements Serializable{
      *
      * @return the a copy of the tables array owned by this restaurant
      */
-    public Table[] getTables() {
+    public Table[] getTablesSnapshot() {
         Table[] copiedTables = new Table[tables.length];
 
         for (int i = 0; i < tables.length; i++) {

@@ -78,6 +78,8 @@ public class GuiController {
             view.setSeatedGuestCountText(0, 0);
             view.setCurrentWaitlistSizeText(0);
         } else {
+            // Clear the gui queue display.
+            view.clearWaitlistDisplayVBox();
             // Build the waitlist queue GUI display from the newly set model.
             for (Party party : model.getWaitlistSnapshot()) {
                 view.addPartyToWaitlistDisplayVBox(party.getName(), party.getSize());
@@ -89,7 +91,7 @@ public class GuiController {
             // Update user-facing readouts.
             view.setRestaurantLoadStatusText(model.getName());
             view.setRestaurantNameText(model.getName());
-            view.setTableCountText(model.getTables().length);
+            view.setTableCountText(model.getTablesSnapshot().length);
             view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
             view.setCurrentWaitlistSizeText(model.getWaitlistSnapshot().length);
         }
@@ -251,10 +253,18 @@ public class GuiController {
 
     private void onAddPartyToWaitlistButtonPressed(ActionEvent event) {
         String newPartyName = view.getAddPartyNameFieldText();
-        int newPartySize = Integer.parseInt(view.getAddPartySizeFieldText());
+        String newPartySizeText = view.getAddPartySizeFieldText();
 
         if (newPartyName.isBlank()) {
             view.setWaitlistActionErrorText("Enter a valid party name.");
+            return;
+        }
+
+        int newPartySize;
+        try {
+            newPartySize = Integer.parseInt(newPartySizeText);
+        } catch (NumberFormatException e) {
+            view.setWaitlistActionErrorText("Party size must be a whole number.");
             return;
         }
 
@@ -267,6 +277,7 @@ public class GuiController {
         model.addPartyToWaitlist(newParty);
 
         view.addPartyToWaitlistDisplayVBox(newParty.getName(), newParty.getSize());
+        view.setWaitlistActionErrorText(null);
     }
 
     private void onSeatNextPartyButtonPressed(ActionEvent event) {

@@ -34,15 +34,15 @@ public class RestaurantTest {
     }
 
     /**
-     * Verifies that {@link Restaurant#getTables()} returns the requested number of
+     * Verifies that {@link Restaurant#getTablesSnapshot()} returns the requested number of
      * vacant tables numbered starting at 1, each with
      * {@link Table#DEFAULT_CAPACITY}, and that mutating the returned array does
      * not change the restaurant's tables.
      */
     @Test
-    void testGetTables() {
+    void testGetTablesSnapshot() {
         Restaurant restaurant = new Restaurant("Test", 12);
-        Table[] tables = restaurant.getTables();
+        Table[] tables = restaurant.getTablesSnapshot();
 
         assertEquals(12, tables.length);
         for (int i = 0; i < tables.length; i++) {
@@ -53,7 +53,7 @@ public class RestaurantTest {
 
         Table originalFirst = tables[0];
         tables[0] = new Table(99, 1);
-        Table[] unchanged = restaurant.getTables();
+        Table[] unchanged = restaurant.getTablesSnapshot();
         assertEquals(originalFirst, unchanged[0]);
         assertEquals(1, unchanged[0].getTableNumber());
     }
@@ -99,7 +99,7 @@ public class RestaurantTest {
 
         assertEquals(0, restaurant.getWaitTimeEstimate(4));
 
-        for (Table table : restaurant.getTables()) {
+        for (Table table : restaurant.getTablesSnapshot()) {
             table.setSeatedParty(new Party("Seated", 4));
         }
         assertEquals(60, restaurant.getWaitTimeEstimate(4));
@@ -150,14 +150,14 @@ public class RestaurantTest {
 
         restaurant.seatNextParty();
         assertEquals(1, restaurant.getWaitlistSnapshot().length);
-        assertTrue(restaurant.getTables()[0].isOccupied());
-        assertEquals(exactFit, restaurant.getTables()[0].getSeatedParty());
-        assertFalse(restaurant.getTables()[1].isOccupied());
+        assertTrue(restaurant.getTablesSnapshot()[0].isOccupied());
+        assertEquals(exactFit, restaurant.getTablesSnapshot()[0].getSeatedParty());
+        assertFalse(restaurant.getTablesSnapshot()[1].isOccupied());
 
         restaurant.seatNextParty();
         assertEquals(0, restaurant.getWaitlistSnapshot().length);
-        assertTrue(restaurant.getTables()[1].isOccupied());
-        assertEquals(smaller, restaurant.getTables()[1].getSeatedParty());
+        assertTrue(restaurant.getTablesSnapshot()[1].isOccupied());
+        assertEquals(smaller, restaurant.getTablesSnapshot()[1].getSeatedParty());
 
         assertThrows(OperationNotSupportedException.class, () -> restaurant.seatNextParty());
 

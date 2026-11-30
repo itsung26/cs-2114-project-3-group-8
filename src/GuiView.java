@@ -345,6 +345,11 @@ public class GuiView {
 
     //#region UI Getters
     // ===========================================================================================
+    /**
+     * Returns the raw party-size text from the waitlist form.
+     *
+     * @return the trimmed party-size field text; never {@code null}
+     */
     public String getAddPartySizeFieldText() {
         String text = addPartySizeField.getText();
         return text == null ? "" : text.trim();

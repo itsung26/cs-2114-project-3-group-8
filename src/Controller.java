@@ -87,7 +87,7 @@ public class Controller {
     // }
 
     // public void clearTable() {
-    // int numTables = model.getTables().size();
+    // int numTables = model.getTablesSnapshot().size();
     // int tableNumber = readInt("Enter the table number to clear", 1,
     // numTables);
 
@@ -111,7 +111,7 @@ public class Controller {
     // }
 
     // public void showTables() {
-    // view.showTables(model.getTables());
+    // view.showTables(model.getTablesSnapshot());
     // }
 
     private int readInt(String prompt, int min, int max) {
