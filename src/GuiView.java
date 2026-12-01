@@ -18,10 +18,14 @@ import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TextField;
 import javafx.geometry.Pos;
+import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Font;
 import javafx.scene.text.FontWeight;
 
@@ -65,6 +69,7 @@ public class GuiView {
     private final Button seatNextPartyButton;
     private final Button clearWaitlistButton;
     private final Label waitlistActionErrorLabel;
+    private final FlowPane seatingMapGrid;
 
     /**
      * Attaches {@code root} to {@code stage}, shows the window, and caches
@@ -115,6 +120,7 @@ public class GuiView {
 
         Node restaurantTabRoot = restaurantTab.getContent();
         clearAllTablesButton = (Button)findNodeById(restaurantTabRoot, "clearAllTablesButton");
+        seatingMapGrid = (FlowPane)findNodeById(restaurantTabRoot, "seatingMapGrid");
 
         // Inactive tab content may not be reachable via root lookup, so search
         // within the New Restaurant tab's own content node.
@@ -137,6 +143,73 @@ public class GuiView {
 
     //#region UI Updaters
     // ===========================================================================================
+    public void addTableToSeatingMapGrid(int tableNumber, String partyName, int insertionIndex) {
+        partyName = (partyName == null ? "" : partyName);
+
+        int childCount = seatingMapGrid.getChildren().size();
+        if (insertionIndex < 0 || insertionIndex > childCount) {
+            throw new IndexOutOfBoundsException(insertionIndex);
+        }
+
+        boolean occupied = !partyName.isEmpty();
+        Color fill;
+        Color stroke;
+        if (occupied) {
+            fill = new Color(232.0 / 255.0, 201.0 / 255.0, 196.0 / 255.0, 1.0);
+            stroke = new Color(138.0 / 255.0, 79.0 / 255.0, 70.0 / 255.0, 1.0);
+        }
+        else {
+            fill = new Color(220.0 / 255.0, 232.0 / 255.0, 212.0 / 255.0, 1.0);
+            stroke = new Color(95.0 / 255.0, 122.0 / 255.0, 87.0 / 255.0, 1.0);
+        }
+
+        StackPane tablePane = new StackPane();
+        tablePane.setPrefHeight(72.0);
+        tablePane.setPrefWidth(72.0);
+
+        Rectangle background = new Rectangle(72.0, 72.0);
+        background.setArcHeight(12.0);
+        background.setArcWidth(12.0);
+        background.setFill(fill);
+        background.setStroke(stroke);
+        background.setStrokeWidth(1.5);
+
+        VBox labels = new VBox(2.0);
+        labels.setAlignment(Pos.CENTER);
+        labels.setMouseTransparent(true);
+
+        Label tableNumberLabel = new Label("T" + tableNumber);
+        tableNumberLabel.setFont(Font.font("System", FontWeight.BOLD, 14.0));
+        labels.getChildren().add(tableNumberLabel);
+
+        if (occupied) {
+            Label partyNameLabel = new Label(partyName);
+            partyNameLabel.setFont(Font.font(10.0));
+            labels.getChildren().add(partyNameLabel);
+        }
+
+        tablePane.getChildren().addAll(background, labels);
+        seatingMapGrid.getChildren().add(insertionIndex, tablePane);
+    }
+
+    // Calls the base, appending onto the end.
+    public void addTableToSeatingMapGrid(int tableNumber, String partyName) {
+        addTableToSeatingMapGrid(tableNumber, partyName, seatingMapGrid.getChildren().size());
+    }
+
+    // Removes the child stackpane from seatingMapGrid at child index {at}.
+    public void removeTableFromSeatingMapGrid(int at) {
+        if (at < 0 || at >= seatingMapGrid.getChildren().size()) {
+            throw new IndexOutOfBoundsException(at);
+        }
+
+        seatingMapGrid.getChildren().remove(at);
+    }
+
+    public void clearSeatingMapGrid() {
+        seatingMapGrid.getChildren().clear();
+    }
+
     public void setClearWaitlistButtonDisabled(boolean disabled) {
         clearWaitlistButton.setDisable(disabled);
     }

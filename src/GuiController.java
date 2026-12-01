@@ -66,6 +66,7 @@ public class GuiController {
         this.model = model;
 
         if (model == null) {
+            rebuildSeatingMap();
             // Clear the gui queue display.
             view.clearWaitlistDisplayVBox();
             // Disable all buttons that run model logic.
@@ -80,6 +81,7 @@ public class GuiController {
             view.setSeatedGuestCountText(0, 0);
             view.setCurrentWaitlistSizeText(0);
         } else {
+            rebuildSeatingMap();
             // Clear the gui queue display.
             view.clearWaitlistDisplayVBox();
             // Build the waitlist queue GUI display from the newly set model.
@@ -97,6 +99,11 @@ public class GuiController {
             view.setTableCountText(model.getTablesSnapshot().length);
             view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
             view.setCurrentWaitlistSizeText(model.getWaitlistSnapshot().length);
+
+            // // TEST=========================================
+            // view.addTableToSeatingMapGrid(34, "test1");
+            // view.addTableToSeatingMapGrid(35, null);
+            // // =============================================
         }
     }
 
@@ -307,11 +314,28 @@ public class GuiController {
         }
         view.removePartyFromWaitlistDisplayVBox();
         view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
+        rebuildSeatingMap();
     }
 
     private void onClearAllTablesButtonPressed(ActionEvent event) {
         model.clearAllTables();
         view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
+        rebuildSeatingMap();
+    }
+
+    /**
+     * Clears the seating map grid and rebuilds it from the current model's
+     * tables. When no model is loaded, only clears the grid.
+     */
+    private void rebuildSeatingMap() {
+        view.clearSeatingMapGrid();
+        if (model == null) {
+            return;
+        }
+        for (Table table : model.getTablesSnapshot()) {
+            String partyName = (table.getSeatedParty() == null ? null : table.getSeatedParty().getName());
+            view.addTableToSeatingMapGrid(table.getTableNumber(), partyName);
+        }
     }
 
     private void onClearWaitlistButtonPressed(ActionEvent event) {
