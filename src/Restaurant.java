@@ -9,7 +9,7 @@ import javax.naming.OperationNotSupportedException;
  * {@link Table#DEFAULT_CAPACITY} or a caller-specified capacity. Intended to
  * become fully serializable for save/load and swappable at runtime.
  */
-public class Restaurant implements Serializable{
+public class Restaurant implements Serializable {
     private final String Name;
     private final WaitlistQueue<Party> waitlistQueue;
     private final Table[] tables;
@@ -84,6 +84,14 @@ public class Restaurant implements Serializable{
         for (Table table : tables) {
             table.setSeatedParty(null);
         }
+    }
+
+    /**
+     * Removes every party from the waitlist, leaving it empty.
+     * Seated parties at tables are unchanged.
+     */
+    public void ClearWaitlist() {
+        waitlistQueue.clear();
     }
 
     /**

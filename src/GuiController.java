@@ -4,8 +4,8 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.util.Arrays;
 
 import javax.naming.OperationNotSupportedException;
 
@@ -43,6 +43,7 @@ public class GuiController {
         view.setAddPartyToWaitlistButtonEventHandler(e -> onAddPartyToWaitlistButtonPressed(e));
         view.setSeatNextPartyButtonEventHandler(e -> onSeatNextPartyButtonPressed(e));
         view.setClearAllTablesButtonEventHandler(e -> onClearAllTablesButtonPressed(e));
+        view.setClearWaitlistButtonEventHandler(e -> onClearWaitlistButtonPressed(e));
     }
 
     /**
@@ -71,6 +72,7 @@ public class GuiController {
             view.setClearAllTablesButtonDisabled(true);
             view.setAddPartyToWaitlistButtonDisabled(true);
             view.setSeatNextPartyButtonDisabled(true);
+            view.setClearWaitlistButtonDisabled(true);
             // Update user-facing readouts.
             view.setRestaurantLoadStatusText("No Restaurant Loaded");
             view.setRestaurantNameText(null);
@@ -88,6 +90,7 @@ public class GuiController {
             view.setAddPartyToWaitlistButtonDisabled(false);
             view.setSeatNextPartyButtonDisabled(false);
             view.setClearAllTablesButtonDisabled(false);
+            view.setClearWaitlistButtonDisabled(false);
             // Update user-facing readouts.
             view.setRestaurantLoadStatusText(model.getName());
             view.setRestaurantNameText(model.getName());
@@ -117,6 +120,9 @@ public class GuiController {
      * @param event the button action event
      */
     private void onCreateNewRestaurantPressed(ActionEvent event) {
+        // Save the old restaurant before creating a new one.
+        saveIfUserWantsTo();
+
         String name = view.getNewRestaurantNameText();
         String tableCountText = view.getNewRestaurantTableCountText();
         String tableCapacityText = view.getNewRestaurantTableCapacityText();
@@ -156,6 +162,9 @@ public class GuiController {
         view.setNewRestaurantTableCapacityText(null);
         view.setNewRestaurantSetupErrorText(null);
 
+        // Clear the error readout label.
+        view.setFileLoadErrorText(null);
+
         setModel(new Restaurant(name, tableCount, tableCapacity));
         view.setActiveTab(0);
     }
@@ -177,6 +186,8 @@ public class GuiController {
         File file = chooser.showOpenDialog(window);
 
         if (file != null) {
+            saveIfUserWantsTo();
+
             Restaurant newModel = null;
 
             try {
@@ -248,6 +259,7 @@ public class GuiController {
      * @param event the menu action event
      */
     private void onQuitPressed(ActionEvent event) {
+        saveIfUserWantsTo();
         Platform.exit();
     }
 
@@ -273,11 +285,17 @@ public class GuiController {
             return;
         }
 
+        if (newPartySize > model.getTablesSnapshot()[0].getCapacity()) {
+            view.setWaitlistActionErrorText("Party is too large for this restaurant to accommodate.");
+            return;
+        }
+
         Party newParty = new Party(newPartyName, newPartySize);
         model.addPartyToWaitlist(newParty);
 
         view.addPartyToWaitlistDisplayVBox(newParty.getName(), newParty.getSize());
         view.setWaitlistActionErrorText(null);
+        view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
     }
 
     private void onSeatNextPartyButtonPressed(ActionEvent event) {
@@ -288,9 +306,32 @@ public class GuiController {
             return;
         }
         view.removePartyFromWaitlistDisplayVBox();
+        view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
     }
 
     private void onClearAllTablesButtonPressed(ActionEvent event) {
-        System.out.println(event);
+        model.clearAllTables();
+        view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
+    }
+
+    private void onClearWaitlistButtonPressed(ActionEvent event) {
+        model.ClearWaitlist();
+        view.clearWaitlistDisplayVBox();
+    }
+
+    
+    private void saveIfUserWantsTo() {
+        if (model == null) {
+            return;
+        }
+
+        boolean userWantsToSave = view.confirm("Unsaved Changes", "Save unsaved changes to " + model.getName() + ".RESTAURANT?");
+        if (userWantsToSave) {
+            try {
+                RestaurantParser.writeModel(model);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
     }
 }

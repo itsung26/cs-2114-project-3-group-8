@@ -1,10 +1,15 @@
+import java.util.Optional;
+
 import javafx.event.ActionEvent;
 import javafx.event.EventHandler;
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
+import javafx.stage.Window;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.Menu;
 import javafx.scene.control.MenuBar;
@@ -58,6 +63,7 @@ public class GuiView {
     private final TextField addPartySizeField;
     private final Button addPartyToWaitlistButton;
     private final Button seatNextPartyButton;
+    private final Button clearWaitlistButton;
     private final Label waitlistActionErrorLabel;
 
     /**
@@ -126,10 +132,15 @@ public class GuiView {
         addPartyToWaitlistButton = (Button)findNodeById(waitlistTabRoot, "addPartyToWaitlistButton");
         seatNextPartyButton = (Button)findNodeById(waitlistTabRoot, "seatNextPartyButton");
         waitlistActionErrorLabel = (Label)findNodeById(waitlistTabRoot, "waitlistActionErrorLabel");
+        clearWaitlistButton = (Button)findNodeById(waitlistTabRoot, "clearWaitlistButton");
     }
 
     //#region UI Updaters
     // ===========================================================================================
+    public void setClearWaitlistButtonDisabled(boolean disabled) {
+        clearWaitlistButton.setDisable(disabled);
+    }
+
     public void setAddPartyToWaitlistButtonDisabled(boolean disabled) {
         addPartyToWaitlistButton.setDisable(disabled);
     }
@@ -181,9 +192,9 @@ public class GuiView {
         }
     }
 
-    // Adds child at index 0.
+    // Adds child at the bottom.
     public void addPartyToWaitlistDisplayVBox(String partyName, int partySize) {
-        addPartyToWaitlistDisplayVBox(partyName, partySize, 0);
+        addPartyToWaitlistDisplayVBox(partyName, partySize, waitlistDisplayVBox.getChildren().size());
     }
 
     public void removePartyFromWaitlistDisplayVBox(int childIndex) {
@@ -412,8 +423,45 @@ public class GuiView {
     //#endregion
     // ===========================================================================================
 
+    //#region Dialogs
+    // ===========================================================================================
+    /**
+     * Shows a blocking yes/no confirmation dialog owned by this view's window.
+     *
+     * @param title the dialog window title; {@code null} is treated as empty
+     * @param message the prompt shown to the user; {@code null} is treated as
+     *                empty
+     * @return {@code true} if the user chose OK/Yes; {@code false} otherwise
+     */
+    public boolean confirm(String title, String message) {
+        title = (title == null ? "" : title);
+        message = (message == null ? "" : message);
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(message);
+
+        Scene scene = rootNode.getScene();
+        if (scene != null) {
+            Window owner = scene.getWindow();
+            if (owner != null) {
+                alert.initOwner(owner);
+            }
+        }
+
+        Optional<ButtonType> result = alert.showAndWait();
+        return result.isPresent() && result.get() == ButtonType.OK;
+    }
+    //#endregion
+    // ===========================================================================================
+
     //#region Event Handler Setters
     // ===========================================================================================
+    public void setClearWaitlistButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
+        clearWaitlistButton.setOnAction(eventHandler);
+    }
+
     public void setSeatNextPartyButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
         seatNextPartyButton.setOnAction(eventHandler);
     }

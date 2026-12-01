@@ -523,13 +523,14 @@
                             <Button fx:id="addPartyToWaitlistButton" disable="true" mnemonicParsing="false" text="Add to Waitlist" />
                           </children>
                         </HBox>
-                        <Label text="Seat Next Party">
+                        <Label text="Party Options">
                           <font>
                             <Font name="System Bold" size="14.0" />
                           </font>
                         </Label>
                         <HBox alignment="CENTER_RIGHT" spacing="10.0">
                           <children>
+                                          <Button fx:id="clearWaitlistButton" disable="true" mnemonicParsing="false" text="Kick Everyone Out" />
                             <Button fx:id="seatNextPartyButton" disable="true" mnemonicParsing="false" text="Seat Next Party" />
                           </children>
                         </HBox>

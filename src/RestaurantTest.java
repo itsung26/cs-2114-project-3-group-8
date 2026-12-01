@@ -88,6 +88,31 @@ public class RestaurantTest {
     }
 
     /**
+     * Verifies that {@link Restaurant#ClearWaitlist()} empties the waitlist and
+     * leaves seated parties at tables unchanged.
+     */
+    @Test
+    void testClearWaitlist() throws OperationNotSupportedException {
+        Restaurant restaurant = new Restaurant("Test", 2);
+        Party first = new Party("Smith", 4);
+        Party second = new Party("Jones", 2);
+        restaurant.addPartyToWaitlist(first);
+        restaurant.addPartyToWaitlist(second);
+        restaurant.addPartyToWaitlist(new Party("Lee", 3));
+        restaurant.seatNextParty();
+        restaurant.seatNextParty();
+
+        restaurant.ClearWaitlist();
+
+        assertEquals(0, restaurant.getWaitlistSnapshot().length);
+        assertTrue(restaurant.getTablesSnapshot()[0].isOccupied());
+        assertTrue(restaurant.getTablesSnapshot()[1].isOccupied());
+        assertEquals(first, restaurant.getTablesSnapshot()[0].getSeatedParty());
+        assertEquals(second, restaurant.getTablesSnapshot()[1].getSeatedParty());
+        assertEquals(6, restaurant.getGuestCount());
+    }
+
+    /**
      * Verifies that {@link Restaurant#getTablesSnapshot()} returns the requested number of
      * vacant tables numbered starting at 1, each with
      * {@link Table#DEFAULT_CAPACITY}, and that mutating the returned array does
