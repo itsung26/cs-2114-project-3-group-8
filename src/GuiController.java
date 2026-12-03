@@ -5,7 +5,6 @@ import javafx.stage.Stage;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.Arrays;
 
 import javax.naming.OperationNotSupportedException;
 
@@ -78,6 +77,8 @@ public class GuiController {
             view.setRestaurantLoadStatusText("No Restaurant Loaded");
             view.setRestaurantNameText(null);
             view.setTableCountText(0);
+            view.setCapacityPerTableText(0);
+            view.setMaxPartySizeText(0);
             view.setSeatedGuestCountText(0, 0);
             view.setCurrentWaitlistSizeText(0);
         } else {
@@ -97,13 +98,10 @@ public class GuiController {
             view.setRestaurantLoadStatusText(model.getName());
             view.setRestaurantNameText(model.getName());
             view.setTableCountText(model.getTablesSnapshot().length);
+            view.setCapacityPerTableText(model.getTablesSnapshot()[0].getCapacity());
+            view.setMaxPartySizeText(model.getTablesSnapshot()[0].getCapacity());
             view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
             view.setCurrentWaitlistSizeText(model.getWaitlistSnapshot().length);
-
-            // // TEST=========================================
-            // view.addTableToSeatingMapGrid(34, "test1");
-            // view.addTableToSeatingMapGrid(35, null);
-            // // =============================================
         }
     }
 
@@ -134,7 +132,7 @@ public class GuiController {
         String tableCountText = view.getNewRestaurantTableCountText();
         String tableCapacityText = view.getNewRestaurantTableCapacityText();
 
-        if (name.isEmpty()) {
+        if (name.isBlank()) {
             view.setNewRestaurantSetupErrorText("Restaurant name is required.");
             return;
         }
@@ -300,6 +298,8 @@ public class GuiController {
         Party newParty = new Party(newPartyName, newPartySize);
         model.addPartyToWaitlist(newParty);
 
+        view.setAddPartyNameFieldText(null);
+        view.setAddPartySizeFieldText(null);
         view.addPartyToWaitlistDisplayVBox(newParty.getName(), newParty.getSize());
         view.setWaitlistActionErrorText(null);
         view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
@@ -318,9 +318,15 @@ public class GuiController {
     }
 
     private void onClearAllTablesButtonPressed(ActionEvent event) {
-        model.clearAllTables();
-        view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
-        rebuildSeatingMap();
+        boolean userIsSure = view.confirm(
+            "Confirmation",
+            "Are you sure you want to do this? This will kick all guests out of the restaurant."
+        );
+        if (userIsSure) {
+            model.clearAllTables();
+            view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
+            rebuildSeatingMap();
+        }
     }
 
     /**

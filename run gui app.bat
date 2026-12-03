@@ -18,6 +18,7 @@ set "SOURCES=%TEMP%\cs2114-gui-sources.txt"
     echo %SRC%\GuiController.java
     echo %SRC%\GuiView.java
     echo %SRC%\Restaurant.java
+    echo %SRC%\RestaurantParser.java
     echo %SRC%\Party.java
     echo %SRC%\Table.java
     echo %SRC%\WaitlistQueue.java

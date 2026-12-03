@@ -43,6 +43,7 @@ public class GuiView {
     private final Node rootNode;
     private final Label restaurantNameLabel;
     private final Label tableCountLabel;
+    private final Label capacityPerTableLabel;
     private final Label seatedGuestCountLabel;
     private final Label currentWaitlistSizeLabel;
     private final Label restaurantLoadStatusLabel;
@@ -69,6 +70,7 @@ public class GuiView {
     private final Button seatNextPartyButton;
     private final Button clearWaitlistButton;
     private final Label waitlistActionErrorLabel;
+    private final Label maxPartySizeLabel;
     private final FlowPane seatingMapGrid;
 
     /**
@@ -100,6 +102,7 @@ public class GuiView {
         // Initialize labels.
         restaurantNameLabel = (Label)findNodeById(rootNode, "restaurantNameLabel");
         tableCountLabel = (Label)findNodeById(rootNode, "tableCountLabel");
+        capacityPerTableLabel = (Label)findNodeById(rootNode, "capacityPerTableLabel");
         seatedGuestCountLabel = (Label)findNodeById(rootNode, "seatedGuestCountLabel");
         currentWaitlistSizeLabel = (Label)findNodeById(rootNode, "currentWaitlistSizeLabel");
         restaurantLoadStatusLabel = (Label)findNodeById(rootNode, "restaurantLoadStatusLabel");
@@ -139,6 +142,7 @@ public class GuiView {
         seatNextPartyButton = (Button)findNodeById(waitlistTabRoot, "seatNextPartyButton");
         waitlistActionErrorLabel = (Label)findNodeById(waitlistTabRoot, "waitlistActionErrorLabel");
         clearWaitlistButton = (Button)findNodeById(waitlistTabRoot, "clearWaitlistButton");
+        maxPartySizeLabel = (Label)findNodeById(waitlistTabRoot, "maxPartySizeLabel");
     }
 
     //#region UI Updaters
@@ -360,6 +364,24 @@ public class GuiView {
         String textToDisplay = numberString + " Tables";
 
         tableCountLabel.setText(textToDisplay);
+    }
+
+    /**
+     * Sets the capacity-per-table label to the decimal form of {@code capacity}.
+     *
+     * @param capacity the seats per table to display
+     */
+    public void setCapacityPerTableText(int capacity) {
+        capacityPerTableLabel.setText(String.valueOf(capacity));
+    }
+
+    /**
+     * Sets the max-party-size label to the decimal form of {@code maxPartySize}.
+     *
+     * @param maxPartySize the largest party size this restaurant can seat
+     */
+    public void setMaxPartySizeText(int maxPartySize) {
+        maxPartySizeLabel.setText(String.valueOf(maxPartySize));
     }
 
     /**
