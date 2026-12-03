@@ -1,8 +1,8 @@
 import javax.naming.OperationNotSupportedException;
 
 public class Controller {
-    private Restaurant model;
-    private View view;
+    private final Restaurant model;
+    private final View view;
 
     // @FXML
     // private MenuItem quitMenuItem;
@@ -14,14 +14,6 @@ public class Controller {
 
         this.model = model;
         this.view = view;
-    }
-
-    public void setModel(Restaurant model) {
-        if (model == null) {
-            throw new IllegalArgumentException("Model must not be null.");
-        }
-
-        this.model = model;
     }
 
     public void run() {
@@ -46,7 +38,7 @@ public class Controller {
                     view.display(e.getMessage());
                 }
             } else if (choice == 4) {
-                // clearTable();
+                model.clearAllTables();
             } else if (choice == 5) {
                 view.displayWaitlist(model.getWaitlistSnapshot());
             } else if (choice == 6) {

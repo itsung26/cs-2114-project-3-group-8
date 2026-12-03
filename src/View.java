@@ -65,7 +65,7 @@ public class View {
             + System.lineSeparator()
             + "3. Seat next party"
             + System.lineSeparator()
-            + "4. Clear a table"
+            + "4. Clear all tables"
             + System.lineSeparator()
             + "5. Show waitlist"
             + System.lineSeparator()
