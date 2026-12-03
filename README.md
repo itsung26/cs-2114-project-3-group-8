@@ -1,8 +1,20 @@
 # Project 3 — First Prototype
 
-## How to Run
+## How to Compile and Run
 
-Run Main in Main.java. press 1 to add a test party to the waitlist. Press 4 to display all parties in the waitlist and see your changes.
+From the project root on Windows:
+
+### Console
+
+Run `run console app.bat`. It compiles the console sources into `bin/` and starts `Main`.
+
+### GUI
+
+Run `run gui app.bat`. It compiles the GUI sources with JavaFX into `bin/` and starts `GuiMain`.
+
+### Tests
+
+Run any `*Test.java` in `src/` with your IDE’s Testing / Run Tests action (JUnit 5 jars are in `lib/`).
 
 ## Reflection
 
@@ -117,22 +129,32 @@ Committing: MVP completeness and GUI, as well as saving and loading.
 
 ## Attribution
 
-| File                  | Contributors | How         |
-| --------------------- | ------------ | ----------- |
-| `src/Party.java`      | Isaac        | author      |
-| `src/PartyTest.java`  | Isaac        | author      |
-| `src/Table.java`      | Isaac        | author      |
-| `src/TableTest.java` | Isaac | author|
-| `src/WaitlistQueue.java`     | Alex         | author      |
-| `src/WaitlistQueueTest.java` | Alex         | author      |
-| `src/Restaurant.java` | Isaac        | author      |
-| `src.RestaurantTest.java` | Isaac | author|
-| `src/View.java`       | Isaac        | author      |
-| `src/ViewTest.java`   | Isaac        | author      |
-| `src/Controller.java` | Mehul        | author      |
-| `src/Main.java`       | Isaac        | author      |
-| `README.md`           | Isaac, Alex, Mehul  | contributor |
+| File | Contributors | How |
+| ---- | ------------ | --- |
+| `src/Party.java` | Isaac | author |
+| `src/PartyTest.java` | Isaac | author |
+| `src/Table.java` | Isaac | author |
+| `src/TableTest.java` | Isaac | author |
+| `src/WaitlistQueue.java` | Alex | author |
+| `src/WaitlistQueueTest.java` | Alex | author |
+| `src/Restaurant.java` | Isaac | author |
+| `src/RestaurantTest.java` | Isaac | author |
+| `src/RestaurantParser.java` | Isaac | author |
+| `src/RestaurantParserTest.java` | Isaac | author |
+| `src/View.java` | Isaac | author |
+| `src/ViewTest.java` | Isaac | author |
+| `src/Controller.java` | Mehul | author |
+| `src/Main.java` | Isaac | author |
+| `src/GuiView.java` | Isaac | author |
+| `src/GuiController.java` | Isaac | author |
+| `src/GuiMain.java` | Isaac | author |
+| `README.md` | Isaac, Alex, Mehul | contributor |
 
 ### GenAI Note
 
 GenAI was used to aid in writing documentation for classes, as well as managing the gitignore.
+
+
+### GenAI Note deliverable 5
+
+Since deliverable 4, GenAI has been used to write some method documentation and some unit test methods. GenAI also assisted in creating the two batch files that enable running the app without configuring the external libraries.

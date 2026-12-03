@@ -35,3 +35,7 @@ replay_pid*
 !.vscode/settings.json
 !.vscode/launch.json
 *.code-workspace
+
+# Restaurant save data
+*.RESTAURANT
+!savedata/restaurants/corrupt restaurant.RESTAURANT
