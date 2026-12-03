@@ -555,6 +555,12 @@
                           <children>
                                           <HBox alignment="CENTER" spacing="5.0">
                                              <children>
+                                                <Label text="Wait Time:" />
+                                                <Label text="4 Minutes" />
+                                             </children>
+                                          </HBox>
+                                          <HBox alignment="CENTER" spacing="5.0">
+                                             <children>
                                                 <Label text="Max Party Size:" />
                                                 <Label fx:id="maxPartySizeLabel" text="4" />
                                              </children>

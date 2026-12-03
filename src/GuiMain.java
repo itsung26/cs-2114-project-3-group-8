@@ -11,27 +11,36 @@ import javafx.scene.Parent;
 import javafx.stage.Stage;
 
 /**
- * JavaFX application entry point.
- * Acts as the composition root for GUI mode: it constructs the
- * {@link Restaurant} model, {@link GuiView}, and {@link Controller}, then
- * launches JavaFX and wires the controller into the FXML loader.
+ * JavaFX application entry point for GUI mode.
+ * <p>
+ * Acts as the composition root: {@link #start(Stage)} loads the FXML layout,
+ * constructs a {@link GuiView} and {@link GuiController} with a {@code null}
+ * initial {@link Restaurant}, and leaves restaurant creation or opening to
+ * the controller. {@link #stop()} saves the model through
+ * {@link RestaurantParser#writeModel(Restaurant)} before shutdown.
  */
 public class GuiMain extends Application {
+    /** Relative path to the FXML layout resolved from the process working directory. */
     private static final String GUI_BLUEPRINT_PATH = "assets/ui-blueprint/ui-blueprint.fxml";
+
+    /**
+     * Controller created in {@link #start(Stage)}; retained so {@link #stop()}
+     * can persist its {@link Restaurant} model.
+     */
     GuiController controller;
 
     /**
      * Launches the JavaFX application.
      *
-     * @param args command-line arguments (forwarded to JavaFX)
+     * @param args command-line arguments forwarded to {@link Application#launch(String...)}
      */
     public static void main(String[] args) {
         launch(args);
     }
 
     /**
-     * Loads the FXML layout, attaches the existing {@link Controller}, and
-     * asks the {@link GuiView} to show it on the primary stage.
+     * Loads the FXML layout, shows it via {@link GuiView}, and constructs a
+     * {@link GuiController} with no restaurant loaded ({@code null} model).
      * On load failure, prints the stack trace and exits the JavaFX runtime.
      *
      * @param primaryStage the main application window provided by JavaFX
@@ -54,15 +63,24 @@ public class GuiMain extends Application {
     }
 
     /**
-     * Called when the JavaFX application is shutting down.
+     * Persists the controller's current {@link Restaurant} to the default
+     * save location when the JavaFX application is shutting down.
+     * A {@code null} model is ignored by {@link RestaurantParser#writeModel(Restaurant)}.
      *
-     * @throws Exception if shutdown work fails
+     * @throws Exception if shutdown persistence fails
      */
     @Override
     public void stop() throws Exception {
         RestaurantParser.writeModel(controller.getModel());
     }
 
+    /**
+     * Loads the scene graph from {@link #GUI_BLUEPRINT_PATH} using
+     * {@link FXMLLoader}.
+     *
+     * @return the loaded FXML root node
+     * @throws IOException if the blueprint cannot be resolved or loaded
+     */
     private Parent loadGui() throws IOException {
         FXMLLoader guiLoader = new FXMLLoader(getGuiBlueprintUrl());
         return guiLoader.load();

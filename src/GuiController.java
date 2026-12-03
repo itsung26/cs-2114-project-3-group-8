@@ -11,7 +11,8 @@ import javax.naming.OperationNotSupportedException;
 /**
  * JavaFX controller for the waitlist GUI. Holds the {@link Restaurant} model
  * and {@link GuiView}, owns the primary {@link Stage} for file dialogs, and
- * registers File-menu / New Restaurant form handlers on the view.
+ * registers File-menu, New Restaurant form, waitlist, and seating action
+ * handlers on the view.
  */
 public class GuiController {
     private Restaurant model;
@@ -20,7 +21,9 @@ public class GuiController {
 
     /**
      * Creates a controller wired to the given model, view, and stage, then
-     * attaches File-menu and Create Restaurant action handlers.
+     * attaches File-menu, Create Restaurant, waitlist, and seating action
+     * handlers. Invokes {@link #setModel(Restaurant)} so the UI reflects
+     * {@code model} immediately (including the {@code null} empty state).
      *
      * @param model the restaurant state this controller operates on; may be
      *              {@code null} until a restaurant is created or opened
@@ -55,9 +58,11 @@ public class GuiController {
     }
 
     /**
-     * Replaces the active restaurant and refreshes the Restaurant-tab labels
-     * from its state. When {@code model} is {@code null}, clears those labels
-     * and shows a "No Restaurant Loaded" status.
+     * Replaces the active restaurant and refreshes the Restaurant-tab labels,
+     * seating map, waitlist display, and model-action button enablement from
+     * its state. When {@code model} is {@code null}, clears those displays,
+     * disables waitlist/seating buttons, and shows a
+     * {@code "No Restaurant Loaded"} status.
      *
      * @param model the restaurant to display; {@code null} clears the UI
      */
@@ -117,10 +122,12 @@ public class GuiController {
     }
 
     /**
-     * Handles Create Restaurant on the New Restaurant tab. Validates name,
+     * Handles Create Restaurant on the New Restaurant tab. Offers to save the
+     * current model via {@link #saveIfUserWantsTo()}, then validates name,
      * table count, and seats-per-table; on failure sets the setup error label
-     * and returns. On success, clears the form, installs a new
-     * {@link Restaurant} via {@link #setModel}, and selects the Restaurant tab.
+     * and returns. On success, clears the form and file-load error, installs a
+     * new {@link Restaurant} via {@link #setModel}, and selects the Restaurant
+     * tab.
      *
      * @param event the button action event
      */
@@ -176,9 +183,12 @@ public class GuiController {
 
     /**
      * Handles File → Open Restaurant. Shows a {@link FileChooser} for
-     * {@code .RESTAURANT} files under {@code savedata/restaurants}. On a
-     * successful choice, loads the model with {@link RestaurantParser} and
-     * calls {@link #setModel}. Cancel leaves the current model unchanged.
+     * {@code .RESTAURANT} files under {@code savedata/restaurants}. After the
+     * user picks a file, offers to save the current model via
+     * {@link #saveIfUserWantsTo()}, then loads with {@link RestaurantParser}
+     * and calls {@link #setModel}. On load failure, sets the file-load error
+     * label and keeps the previous model. Cancel leaves the current model
+     * unchanged.
      *
      * @param event the menu action event
      */
@@ -258,8 +268,9 @@ public class GuiController {
     }
 
     /**
-     * Handles File → Quit. Requests a JavaFX application shutdown via
-     * {@link Platform#exit()}.
+     * Handles File → Quit. Offers to save the current model via
+     * {@link #saveIfUserWantsTo()}, then requests a JavaFX application
+     * shutdown via {@link Platform#exit()}.
      *
      * @param event the menu action event
      */
@@ -268,6 +279,15 @@ public class GuiController {
         Platform.exit();
     }
 
+    /**
+     * Handles Add Party on the Waitlist tab. Validates party name and size
+     * against the restaurant's per-table capacity; on failure sets the
+     * waitlist action error label and returns. On success, enqueues the party
+     * on the model, appends it to the waitlist display, clears the form and
+     * error text, and refreshes the seated-guest readout.
+     *
+     * @param event the button action event
+     */
     private void onAddPartyToWaitlistButtonPressed(ActionEvent event) {
         String newPartyName = view.getAddPartyNameFieldText();
         String newPartySizeText = view.getAddPartySizeFieldText();
@@ -305,6 +325,15 @@ public class GuiController {
         view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
     }
 
+    /**
+     * Handles Seat Next Party. Invokes {@link Restaurant#seatNextParty()}; on
+     * {@link OperationNotSupportedException}, shows the exception message as
+     * the waitlist action error and returns. On success, removes the head
+     * party from the waitlist display, refreshes the seated-guest readout, and
+     * rebuilds the seating map.
+     *
+     * @param event the button action event
+     */
     private void onSeatNextPartyButtonPressed(ActionEvent event) {
         try {
             model.seatNextParty();
@@ -317,6 +346,14 @@ public class GuiController {
         rebuildSeatingMap();
     }
 
+    /**
+     * Handles Clear All Tables. Asks the user to confirm via
+     * {@link GuiView#confirm(String, String)}; if confirmed, clears every
+     * seated party on the model, refreshes the seated-guest readout, and
+     * rebuilds the seating map. Cancel leaves tables unchanged.
+     *
+     * @param event the button action event
+     */
     private void onClearAllTablesButtonPressed(ActionEvent event) {
         boolean userIsSure = view.confirm(
             "Confirmation",
@@ -344,12 +381,23 @@ public class GuiController {
         }
     }
 
+    /**
+     * Handles Clear Waitlist. Empties the model's waitlist via
+     * {@link Restaurant#ClearWaitlist()} and clears the waitlist display.
+     *
+     * @param event the button action event
+     */
     private void onClearWaitlistButtonPressed(ActionEvent event) {
         model.ClearWaitlist();
         view.clearWaitlistDisplayVBox();
     }
 
-    
+    /**
+     * Prompts the user to save the current model when one is loaded. If the
+     * user confirms, writes via {@link RestaurantParser#writeModel(Restaurant)}
+     * to the default path. Does nothing when {@code model} is {@code null} or
+     * the user declines. IO failures are printed to stderr.
+     */
     private void saveIfUserWantsTo() {
         if (model == null) {
             return;

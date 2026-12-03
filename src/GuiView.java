@@ -31,9 +31,9 @@ import javafx.scene.text.FontWeight;
 
 /**
  * Presentation layer for the JavaFX GUI. Shows the FXML scene on the primary
- * stage, updates restaurant-detail labels, switches between Restaurant and
- * New Restaurant tabs, and registers File-menu / setup-form action handlers
- * for {@link GuiController}.
+ * stage, updates restaurant-detail labels, seating-map and waitlist displays,
+ * switches among Restaurant, New Restaurant, and Waitlist tabs, and registers
+ * File-menu / form action handlers for {@link GuiController}.
  */
 public class GuiView {
     /**
@@ -75,8 +75,8 @@ public class GuiView {
 
     /**
      * Attaches {@code root} to {@code stage}, shows the window, and caches
-     * labels, tabs, setup-form controls, and File-menu items looked up by
-     * {@code fx:id}.
+     * labels, tabs, seating-map / waitlist / setup-form controls, and
+     * File-menu items looked up by {@code fx:id}.
      *
      * @param stage the primary JavaFX stage; must not be {@code null}
      * @param root the scene graph root loaded from FXML; must not be
@@ -147,6 +147,20 @@ public class GuiView {
 
     //#region UI Updaters
     // ===========================================================================================
+    /**
+     * Inserts a table tile into the seating-map grid at {@code insertionIndex}.
+     * Occupied tables (non-empty {@code partyName}) use a warm fill and show
+     * the party name under the table number; empty tables use a green fill.
+     *
+     * @param tableNumber the table number shown as {@code T<n>}
+     * @param partyName the seated party name, or empty/{@code null} for a free
+     *                  table; {@code null} is treated as empty
+     * @param insertionIndex zero-based index among current seating-map children
+     *                       at which to insert; may equal the child count to
+     *                       append
+     * @throws IndexOutOfBoundsException if {@code insertionIndex} is negative
+     *                                   or greater than the current child count
+     */
     public void addTableToSeatingMapGrid(int tableNumber, String partyName, int insertionIndex) {
         partyName = (partyName == null ? "" : partyName);
 
@@ -196,12 +210,25 @@ public class GuiView {
         seatingMapGrid.getChildren().add(insertionIndex, tablePane);
     }
 
-    // Calls the base, appending onto the end.
+    /**
+     * Appends a table tile to the end of the seating-map grid.
+     *
+     * @param tableNumber the table number shown as {@code T<n>}
+     * @param partyName the seated party name, or empty/{@code null} for a free
+     *                  table; {@code null} is treated as empty
+     * @see #addTableToSeatingMapGrid(int, String, int)
+     */
     public void addTableToSeatingMapGrid(int tableNumber, String partyName) {
         addTableToSeatingMapGrid(tableNumber, partyName, seatingMapGrid.getChildren().size());
     }
 
-    // Removes the child stackpane from seatingMapGrid at child index {at}.
+    /**
+     * Removes the seating-map tile at the given child index.
+     *
+     * @param at zero-based index of the tile to remove
+     * @throws IndexOutOfBoundsException if {@code at} is negative or not less
+     *                                   than the current child count
+     */
     public void removeTableFromSeatingMapGrid(int at) {
         if (at < 0 || at >= seatingMapGrid.getChildren().size()) {
             throw new IndexOutOfBoundsException(at);
@@ -210,26 +237,67 @@ public class GuiView {
         seatingMapGrid.getChildren().remove(at);
     }
 
+    /**
+     * Removes every tile from the seating-map grid.
+     */
     public void clearSeatingMapGrid() {
         seatingMapGrid.getChildren().clear();
     }
 
+    /**
+     * Enables or disables the Clear Waitlist button.
+     *
+     * @param disabled {@code true} to disable the button; {@code false} to
+     *                 enable it
+     */
     public void setClearWaitlistButtonDisabled(boolean disabled) {
         clearWaitlistButton.setDisable(disabled);
     }
 
+    /**
+     * Enables or disables the Add Party to Waitlist button.
+     *
+     * @param disabled {@code true} to disable the button; {@code false} to
+     *                 enable it
+     */
     public void setAddPartyToWaitlistButtonDisabled(boolean disabled) {
         addPartyToWaitlistButton.setDisable(disabled);
     }
 
+    /**
+     * Enables or disables the Seat Next Party button.
+     *
+     * @param disabled {@code true} to disable the button; {@code false} to
+     *                 enable it
+     */
     public void setSeatNextPartyButtonDisabled(boolean disabled) {
         seatNextPartyButton.setDisable(disabled);
     }
 
+    /**
+     * Enables or disables the Clear All Tables button.
+     *
+     * @param disabled {@code true} to disable the button; {@code false} to
+     *                 enable it
+     */
     public void setClearAllTablesButtonDisabled(boolean disabled) {
         clearAllTablesButton.setDisable(disabled);
     }
 
+    /**
+     * Inserts a waitlist row showing {@code partyName} and {@code partySize}
+     * at {@code insertionIndex}, then renumbers subsequent rows so displayed
+     * positions stay contiguous from {@code 1}.
+     *
+     * @param partyName the party name to show; {@code null} is treated as empty
+     * @param partySize the party size shown as {@code "N person"} or
+     *                  {@code "N people"}
+     * @param insertionIndex zero-based index among current waitlist children
+     *                       at which to insert; may equal the child count to
+     *                       append
+     * @throws IndexOutOfBoundsException if {@code insertionIndex} is negative
+     *                                   or greater than the current child count
+     */
     public void addPartyToWaitlistDisplayVBox(String partyName, int partySize, int insertionIndex) {
         partyName = (partyName == null ? "" : partyName);
 
@@ -269,11 +337,26 @@ public class GuiView {
         }
     }
 
-    // Adds child at the bottom.
+    /**
+     * Appends a waitlist row to the end of the waitlist display.
+     *
+     * @param partyName the party name to show; {@code null} is treated as empty
+     * @param partySize the party size shown as {@code "N person"} or
+     *                  {@code "N people"}
+     * @see #addPartyToWaitlistDisplayVBox(String, int, int)
+     */
     public void addPartyToWaitlistDisplayVBox(String partyName, int partySize) {
         addPartyToWaitlistDisplayVBox(partyName, partySize, waitlistDisplayVBox.getChildren().size());
     }
 
+    /**
+     * Removes the waitlist row at {@code childIndex}, then renumbers subsequent
+     * rows so displayed positions stay contiguous from {@code 1}.
+     *
+     * @param childIndex zero-based index of the row to remove
+     * @throws IndexOutOfBoundsException if {@code childIndex} is negative or
+     *                                   not less than the current child count
+     */
     public void removePartyFromWaitlistDisplayVBox(int childIndex) {
         if (childIndex < 0 || childIndex >= waitlistDisplayVBox.getChildrenUnmodifiable().size()) {
             throw new IndexOutOfBoundsException(childIndex);
@@ -289,8 +372,12 @@ public class GuiView {
         }
     }
 
-    // Removes child at index 0, shifting all children in front backwards by 1.
-    // Does nothing if there are no children.
+    /**
+     * Removes the front waitlist row (index {@code 0}) if any rows exist.
+     * Does nothing when the waitlist display is empty.
+     *
+     * @see #removePartyFromWaitlistDisplayVBox(int)
+     */
     public void removePartyFromWaitlistDisplayVBox() {
         if (waitlistDisplayVBox.getChildrenUnmodifiable().isEmpty()) {
             return;
@@ -299,28 +386,53 @@ public class GuiView {
         removePartyFromWaitlistDisplayVBox(0);
     }
 
+    /**
+     * Removes every row from the waitlist display.
+     */
     public void clearWaitlistDisplayVBox() {
         waitlistDisplayVBox.getChildren().clear();
     }
 
+    /**
+     * Sets the party-size field on the waitlist form.
+     *
+     * @param text the value to display; {@code null} is treated as an empty
+     *             string
+     */
     public void setAddPartySizeFieldText(String text) {
         text = (text == null ? "" : text);
 
         addPartySizeField.setText(text);
     }
 
+    /**
+     * Sets the party-name field on the waitlist form.
+     *
+     * @param text the value to display; {@code null} is treated as an empty
+     *             string
+     */
     public void setAddPartyNameFieldText(String text) {
         text = (text == null ? "" : text);
 
         addPartyNameField.setText(text);
     }
 
+    /**
+     * Sets the waitlist action-error label text.
+     *
+     * @param text the error to show; {@code null} or empty clears it
+     */
     public void setWaitlistActionErrorText(String text) {
         text = (text == null ? "" : text);
 
         waitlistActionErrorLabel.setText(text);
     }
 
+    /**
+     * Sets the file-load error label text (shown after Open Restaurant fails).
+     *
+     * @param text the error to show; {@code null} or empty clears it
+     */
     public void setFileLoadErrorText(String text) {
         text = (text == null ? "" : text);
 
@@ -343,8 +455,8 @@ public class GuiView {
     /**
      * Sets the text of the restaurant name label.
      *
-     * @param restaurantName the name to display; {@code null} is treated as
-     *                       an empty string
+     * @param text the name to display; {@code null} is treated as an empty
+     *             string
      */
     public void setRestaurantNameText(String text) {
         // text becomes "" if null.
@@ -461,6 +573,11 @@ public class GuiView {
         return text == null ? "" : text.trim();
     }
 
+    /**
+     * Returns the party name typed into the waitlist form.
+     *
+     * @return the trimmed party-name field text; never {@code null}
+     */
     public String getAddPartyNameFieldText() {
         String text = addPartyNameField.getText();
         return text == null ? "" : text.trim();
@@ -502,7 +619,8 @@ public class GuiView {
     // ===========================================================================================
     /**
      * Selects the tab at {@code tabIndex} in the main tab pane. Index
-     * {@code 0} is the Restaurant tab; {@code 1} is the New Restaurant tab.
+     * {@code 0} is Restaurant, {@code 1} is New Restaurant, and {@code 2} is
+     * Waitlist.
      *
      * @param tabIndex zero-based index of the tab to select
      * @throws IndexOutOfBoundsException if {@code tabIndex} is negative or
@@ -553,18 +671,42 @@ public class GuiView {
 
     //#region Event Handler Setters
     // ===========================================================================================
+    /**
+     * Sets the action handler for Clear Waitlist, replacing any previous
+     * handler.
+     *
+     * @param eventHandler the handler to invoke when the button is pressed
+     */
     public void setClearWaitlistButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
         clearWaitlistButton.setOnAction(eventHandler);
     }
 
+    /**
+     * Sets the action handler for Seat Next Party, replacing any previous
+     * handler.
+     *
+     * @param eventHandler the handler to invoke when the button is pressed
+     */
     public void setSeatNextPartyButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
         seatNextPartyButton.setOnAction(eventHandler);
     }
 
+    /**
+     * Sets the action handler for Add Party to Waitlist, replacing any
+     * previous handler.
+     *
+     * @param eventHandler the handler to invoke when the button is pressed
+     */
     public void setAddPartyToWaitlistButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
         addPartyToWaitlistButton.setOnAction(eventHandler);
     }
 
+    /**
+     * Sets the action handler for Clear All Tables, replacing any previous
+     * handler.
+     *
+     * @param eventHandler the handler to invoke when the button is pressed
+     */
     public void setClearAllTablesButtonEventHandler(EventHandler<ActionEvent> eventHandler) {
         clearAllTablesButton.setOnAction(eventHandler);
     }
