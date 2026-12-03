@@ -143,14 +143,14 @@
                                           <Region minWidth="10.0" prefHeight="0.0" prefWidth="20.0" HBox.hgrow="ALWAYS" />
                                           <HBox minWidth="-Infinity" spacing="5.0">
                                              <children>
-                                                <Label alignment="CENTER" minWidth="-Infinity" style="&#10;" text="{WIP}:" textAlignment="CENTER" wrapText="false">
+                                                <Label alignment="CENTER" minWidth="-Infinity" style="&#10;" text="Seated Guest Count:" textAlignment="CENTER" wrapText="false">
                                                    <font>
-                                                      <Font name="System Bold" size="18.0" fx:id="x1211" />
+                                                      <Font name="System Bold" size="18.0" fx:id="x12111" />
                                                    </font>
                                                 </Label>
-                                                <Label alignment="CENTER" minWidth="-Infinity" style="&#10;" text="{WIP}" textAlignment="CENTER" wrapText="false">
+                                                <Label fx:id="seatedGuestCountLabel" alignment="CENTER" minWidth="-Infinity" style="&#10;" text="12/463 Guests" textAlignment="CENTER" wrapText="false">
                                                    <font>
-                                                      <Font size="18.0" fx:id="x12112" />
+                                                      <Font size="18.0" fx:id="x1211112" />
                                                    </font>
                                                 </Label>
                                              </children>
@@ -159,21 +159,6 @@
                                     </HBox>
                         <HBox minWidth="-Infinity" spacing="10.0">
                            <children>
-                              <HBox minWidth="-Infinity" spacing="5.0">
-                                 <children>
-                                    <Label alignment="CENTER" minWidth="-Infinity" style="&#10;" text="Seated Guest Count:" textAlignment="CENTER" wrapText="false">
-                                       <font>
-                                          <Font name="System Bold" size="18.0" fx:id="x12111" />
-                                       </font>
-                                    </Label>
-                                    <Label fx:id="seatedGuestCountLabel" alignment="CENTER" minWidth="-Infinity" style="&#10;" text="12/463 Guests" textAlignment="CENTER" wrapText="false">
-                                       <font>
-                                          <Font size="18.0" fx:id="x121111" />
-                                       </font>
-                                    </Label>
-                                 </children>
-                              </HBox>
-                              <Region minWidth="10.0" prefHeight="0.0" prefWidth="20.0" HBox.hgrow="ALWAYS" />
                               <HBox minWidth="-Infinity" spacing="5.0">
                                  <children>
                                     <Label alignment="CENTER" minWidth="-Infinity" style="&#10;" text="Current Waitlist Size" textAlignment="CENTER" wrapText="false">
@@ -188,6 +173,7 @@
                                     </Label>
                                  </children>
                               </HBox>
+                              <Region minWidth="10.0" prefHeight="0.0" prefWidth="20.0" HBox.hgrow="ALWAYS" />
                            </children>
                         </HBox>
                      </children>
