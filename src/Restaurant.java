@@ -222,17 +222,24 @@ public class Restaurant implements Serializable {
     }
 
     /**
-     * Returns an estimate of wait time in minutes for a party of the given size.
-     * If any vacant table can fit the party, the wait is {@code 0}. Otherwise the
-     * wait is the shortest estimated remaining dining time among occupied tables
-     * that can fit the party, using {@link #getDiningTimeEstimate(int)} for the
-     * seated party's size. If no table can fit the party at all, returns the
-     * dining-time estimate for {@code partySize} itself.
+     * Returns an estimate of wait time in minutes for the next party at the
+     * front of the waitlist. If the waitlist is empty, returns {@code -1}.
+     * If any vacant table can fit that party, the wait is {@code 0}. Otherwise
+     * the wait is the shortest estimated remaining dining time among occupied
+     * tables that can fit the party, using {@link #getDiningTimeEstimate(int)}
+     * for the seated party's size. If no table can fit the party at all,
+     * returns the dining-time estimate for the waiting party's size.
      *
-     * @param partySize the number of people in the party
-     * @return the estimated wait time in minutes
+     * @return the estimated wait time in minutes, or {@code -1} if the
+     *         waitlist is empty
      */
-    public int getWaitTimeEstimate(int partySize) {
+    public int getWaitTimeEstimate() {
+        if (waitlistQueue.isEmpty()) {
+            return -1;
+        }
+
+        int partySize = waitlistQueue.getFront().getSize();
+
         for (Table table : tables) {
             if (!table.isOccupied() && table.getCapacity() >= partySize) {
                 return 0;

@@ -86,6 +86,7 @@ public class GuiController {
             view.setMaxPartySizeText(0);
             view.setSeatedGuestCountText(0, 0);
             view.setCurrentWaitlistSizeText(0);
+            view.setWaitTimeText(-1);
         } else {
             rebuildSeatingMap();
             // Clear the gui queue display.
@@ -107,6 +108,7 @@ public class GuiController {
             view.setMaxPartySizeText(model.getTablesSnapshot()[0].getCapacity());
             view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
             view.setCurrentWaitlistSizeText(model.getWaitlistSnapshot().length);
+            view.setWaitTimeText(model.getWaitTimeEstimate());
         }
     }
 
@@ -323,6 +325,7 @@ public class GuiController {
         view.addPartyToWaitlistDisplayVBox(newParty.getName(), newParty.getSize());
         view.setWaitlistActionErrorText(null);
         view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
+        view.setWaitTimeText(model.getWaitTimeEstimate());
     }
 
     /**
@@ -344,6 +347,9 @@ public class GuiController {
         view.removePartyFromWaitlistDisplayVBox();
         view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
         rebuildSeatingMap();
+
+        // Update the wait time to the next party in the queue's estimated wait time.
+        view.setWaitTimeText(model.getWaitTimeEstimate());
     }
 
     /**
@@ -359,10 +365,12 @@ public class GuiController {
             "Confirmation",
             "Are you sure you want to do this? This will kick all guests out of the restaurant."
         );
+        
         if (userIsSure) {
             model.clearAllTables();
             view.setSeatedGuestCountText(model.getGuestCount(), model.getGuestCapacity());
             rebuildSeatingMap();
+            view.setWaitTimeText(model.getWaitTimeEstimate());
         }
     }
 
@@ -390,6 +398,7 @@ public class GuiController {
     private void onClearWaitlistButtonPressed(ActionEvent event) {
         model.ClearWaitlist();
         view.clearWaitlistDisplayVBox();
+        view.setWaitTimeText(-1);
     }
 
     /**

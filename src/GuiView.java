@@ -66,6 +66,7 @@ public class GuiView {
     private final VBox waitlistDisplayVBox;
     private final TextField addPartyNameField;
     private final TextField addPartySizeField;
+    private final Label waitTimeLabel;
     private final Button addPartyToWaitlistButton;
     private final Button seatNextPartyButton;
     private final Button clearWaitlistButton;
@@ -142,6 +143,7 @@ public class GuiView {
         seatNextPartyButton = (Button)findNodeById(waitlistTabRoot, "seatNextPartyButton");
         waitlistActionErrorLabel = (Label)findNodeById(waitlistTabRoot, "waitlistActionErrorLabel");
         clearWaitlistButton = (Button)findNodeById(waitlistTabRoot, "clearWaitlistButton");
+        waitTimeLabel = (Label)findNodeById(waitlistTabRoot, "waitTimeLabel");
         maxPartySizeLabel = (Label)findNodeById(waitlistTabRoot, "maxPartySizeLabel");
     }
 
@@ -485,6 +487,21 @@ public class GuiView {
      */
     public void setCapacityPerTableText(int capacity) {
         capacityPerTableLabel.setText(String.valueOf(capacity));
+    }
+
+    /**
+     * Sets the wait-time label to the decimal form of {@code waitTimeMinutes},
+     * or {@code "-"} when {@code waitTimeMinutes} is {@code -1}.
+     *
+     * @param waitTimeMinutes the estimated wait time in minutes, or
+     *                        {@code -1} when no estimate is available
+     */
+    public void setWaitTimeText(int waitTimeMinutes) {
+        if (waitTimeMinutes == -1) {
+            waitTimeLabel.setText("-");
+        } else {
+            waitTimeLabel.setText(String.valueOf(waitTimeMinutes));
+        }
     }
 
     /**

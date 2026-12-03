@@ -167,23 +167,29 @@ public class RestaurantTest {
     }
 
     /**
-     * Verifies that {@link Restaurant#getWaitTimeEstimate(int)} returns
-     * {@code 0} when a vacant table can fit the party, the seated party's
-     * dining-time estimate when only occupied tables can fit, and the
-     * dining-time estimate for {@code partySize} when no table can fit.
+     * Verifies that {@link Restaurant#getWaitTimeEstimate()} returns
+     * {@code -1} when the waitlist is empty, {@code 0} when a vacant table can
+     * fit the next party, the seated party's dining-time estimate when only
+     * occupied tables can fit, and the dining-time estimate for the waiting
+     * party's size when no table can fit.
      */
     @Test
     void testGetWaitTimeEstimate() {
         Restaurant restaurant = new Restaurant("Test", 12);
 
-        assertEquals(0, restaurant.getWaitTimeEstimate(4));
+        assertEquals(-1, restaurant.getWaitTimeEstimate());
+
+        restaurant.addPartyToWaitlist(new Party("Waiting", 4));
+        assertEquals(0, restaurant.getWaitTimeEstimate());
 
         for (Table table : restaurant.getTablesSnapshot()) {
             table.setSeatedParty(new Party("Seated", 4));
         }
-        assertEquals(60, restaurant.getWaitTimeEstimate(4));
+        assertEquals(60, restaurant.getWaitTimeEstimate());
 
-        assertEquals(95, restaurant.getWaitTimeEstimate(10));
+        restaurant.ClearWaitlist();
+        restaurant.addPartyToWaitlist(new Party("TooLarge", 10));
+        assertEquals(95, restaurant.getWaitTimeEstimate());
     }
 
     /**

@@ -32,9 +32,12 @@ public class Controller {
             if (choice == 1) {
                 model.addPartyToWaitlist(new Party("Demo party", 5));
             } else if (choice == 2) {
-                int partySize = readInt("Enter party size", 1, 8);
-                int waitTime = model.getWaitTimeEstimate(partySize);
-                view.display("Estimated wait time: " + waitTime + " minutes.");
+                int waitTime = model.getWaitTimeEstimate();
+                if (waitTime < 0) {
+                    view.display("The waitlist is empty.");
+                } else {
+                    view.display("Estimated wait time: " + waitTime + " minutes.");
+                }
             } else if (choice == 3) {
                 try {
                     model.seatNextParty();
